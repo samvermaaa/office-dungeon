@@ -58,7 +58,7 @@ setInterval(() => {
   for (; debt >= 1; debt--) for (const h of hubs.values()) h.tick();
 }, 1000 / TICKS / 2);
 
-// Close what nobody uses. On Vercel this stops the machine, so it costs nothing while empty.
+// Close what nobody uses. On Vercel the game stops here, and api/create.js frees the machine when it needs the place.
 setInterval(() => {
   for (const [code, h] of hubs) if (h.idle > 10 * 60) { hubs.delete(code); h.close(); if (ONE) process.exit(0); }
 }, 10_000).unref();

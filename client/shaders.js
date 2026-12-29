@@ -1,6 +1,5 @@
 // The pixel look, as GPU programs. Everything is drawn as "which colour ramp, how light" and only becomes a colour at the end.
-export const W = 480, H = 270;                               // the picture is really this small
-export const FIELD_SPAN = 44;                                // the path-and-water map covers this many units each way
+export const FIELD_SPAN = 84;                                // the path-and-water map covers this many units each way
 
 export const vertex = /* glsl */`
   precision highp float;
@@ -24,7 +23,7 @@ export const surface = ramps => {
   const idx = n => ramps.indexOf(n) + '.';
   return /* glsl */`
   precision highp float;
-  uniform vec3 sun, camPos, viewDir, RT, FW; uniform mat4 sunMat; uniform sampler2D shadowMap, fieldMap; uniform vec2 jitter; uniform float time;
+  uniform vec3 sun, camPos, viewDir, RT, FW; uniform mat4 sunMat; uniform sampler2D shadowMap, fieldMap; uniform vec2 jitter; uniform float time, paved;
   in vec3 wp, nrm; flat in vec4 inf; out vec4 o;
   ${noise}
   vec2 field(vec2 p) { return texture(fieldMap, p / ${FIELD_SPAN}. + .5).rg; }                 // x: path, y: water
@@ -41,6 +40,15 @@ export const surface = ramps => {
       float path = field(p).x + (fbm(k * .8) - .5) * 2.6;
       path -= (vn(vec2(k.x * 5.5 + floor(k.y * 1.3) * 3.7, floor(k.y * 1.3))) - .5) * .75;     // blades hang over the edge
       float w = pond(p), patchy = fbm(k * .42 + 9.), blades = fbm(vec2(k.x * 3.2, k.y * 1.7));
+      float outside = max(0., max(abs(p.x) - 21.4, abs(p.y) - 14.4) + (patchy - .5) * 7.);                          // the ground grows dark where nobody can go
+      if (paved > .5) {                                         // a castle floor: big tiles, and a red carpet with a golden edge
+        float rug = field(p).x;
+        vec2 t = wp.xy / 1.7, i = floor(t), f = fract(t);
+        float seam = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y));
+        if (rug < 0.) { ramp = rug > -.34 && rug < -.12 ? ${idx('gold')} : ${idx('red')}; shade = (ramp == ${idx('red')} ? .36 : .40) + .10 * step(.6, vn(p * vec2(9., 5.))); }
+        else { ramp = ${idx('stone')}; shade = .40 + .16 * step(.5, h2(i)) + .10 * step(.8, h2(i + 7.)) - .20 * step(seam, .045) - .10 * step(.72, blades); }
+        shade -= (1. - lit) * .26 + .05 * outside;
+      } else
       if (w < 0.) {
         float bank = pond(p + vec2(0., .62));
         if (bank > 0.) { ramp = ${idx('dirt')}; shade = .16 + .22 * step(.5, vn(vec2(p.x * 3., 1.))); }
@@ -60,7 +68,7 @@ export const surface = ramps => {
         float clump = fbm(k * vec2(1.5, 1.9) + 2.);
         shade = .70 + .20 * step(.60, patchy) - .20 * step(patchy, .43) - .18 * step(.66, clump) * step(patchy, .60) - .16 * step(.74, blades);
         if (path < .22) shade -= .26;
-        shade -= .05 * max(0., p.y - 7.);
+        shade -= .035 * outside;
         shade -= (1. - lit) * .36;
       }
     } else {
@@ -83,7 +91,7 @@ export const surface = ramps => {
       if (ramp == ${idx('error')}) shade = .15 - inf.y;            // glows ignore the sun
       if (ramp == ${idx('mint')}) shade = clamp(shade, .22, .7);
       if (ramp == ${idx('lamp')}) shade = .30 + .45 * max(0., dot(n, -viewDir));
-      if (group == 1. && p.y > 9.) shade -= .035 * (p.y - 9.);
+      if (group == 1.) shade -= .02 * max(0., max(abs(p.x) - 22., abs(p.y) - 15.));
     }
     o = vec4(ramp, clamp(shade + (group < .5 ? 0. : inf.y), 0., .999), dot(wp - camPos, viewDir), group * 4. + flag);
   }`;
@@ -93,13 +101,13 @@ export const depthOnly = 'precision highp float; in vec3 wp, nrm; flat in vec4 i
 export const flat = 'in vec3 position; void main() { gl_Position = vec4(position.xy, 0., 1.); }';
 
 const post = body => `precision highp float; uniform sampler2D g; out vec4 o;
-      vec4 at(ivec2 p) { return texelFetch(g, clamp(p, ivec2(0), ivec2(${W - 1}, ${H - 1})), 0); }
+      vec4 at(ivec2 p) { return texelFetch(g, clamp(p, ivec2(0), textureSize(g, 0) - 1), 0); }
       ivec2 side(int i) { return i == 0 ? ivec2(1, 0) : i == 1 ? ivec2(-1, 0) : i == 2 ? ivec2(0, 1) : i == 3 ? ivec2(0, -1) : i == 4 ? ivec2(1, 1) : i == 5 ? ivec2(-1, 1) : i == 6 ? ivec2(1, -1) : ivec2(-1, -1); }
 ${body}`;
 
 /** Puts the picture of everything that stands still back, depth included, so only what moves is drawn again. */
 export const copyStill = `precision highp float; uniform sampler2D g; out vec4 o;
-  void main() { o = texelFetch(g, ivec2(gl_FragCoord.xy), 0); gl_FragDepth = clamp((o.b - 1.) / 89., 0., 1.); }`;
+  void main() { o = texelFetch(g, ivec2(gl_FragCoord.xy), 0); if (o.b == 0.) o.b = 88.; gl_FragDepth = clamp((o.b - 1.) / 89., 0., 1.); }`;
 
 /** Dark outlines around shapes, light on top edges. */
 export const ink = ramps => {

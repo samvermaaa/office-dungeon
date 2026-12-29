@@ -1,12 +1,11 @@
-// Sword arcs, warning marks on the ground, sparks and dust, as triangles in the same format as the art. No browser code.
+// Shots, rings on the ground, sparks and dust, as triangles in the same format as the art. No browser code.
 import { ahead } from './aim.js';
-import { BEETLE, HERO } from './rules.js';
 import { STRIDE } from './pieces.js';
 
-const MAX = 18000, S2 = Math.SQRT1_2, TAU = Math.PI * 2, DITHER = 3;
+const MAX = 24000, S2 = Math.SQRT1_2, TAU = Math.PI * 2, DITHER = 3;
 
 export function createEffects({ ramps, elev }, px) {
-  const out = new Float32Array(MAX * STRIDE), id = Object.fromEntries(ramps.map((r, i) => [r, i])), bits = [];
+  const out = new Float32Array(MAX * STRIDE), id = Object.fromEntries(ramps.map((r, i) => [r, i])), bits = [], waves = [];
   let n = 0;
   const point = (u, v, z, ramp, shade, flag) => {
     if (n >= MAX) return;
@@ -14,70 +13,56 @@ export function createEffects({ ramps, elev }, px) {
   };
   const quad = (a, b, c, d, ramp, shade = 0, flag = 0) => { for (const p of [a, b, c, a, c, d]) point(...p, ramp, shade, flag); };
 
-  // ---- shapes on the ground
-  function band(u, v, from, to, ramp, flag = 0, z = .07) {
+  /** A flat ring on the ground. */
+  function band(u, v, from, to, ramp, { flag = 0, z = .07, parts = 32 } = {}) {
     if (to <= from) return;
-    for (let i = 0, N = 40; i < N; i++) {
-      const a = i / N * TAU, b = (i + 1) / N * TAU, at = (k, r) => [u + Math.cos(k) * r, v + Math.sin(k) * r, z];
+    for (let i = 0; i < parts; i++) {
+      const a = i / parts * TAU, b = (i + 1) / parts * TAU, at = (k, r) => [u + Math.cos(k) * r, v + Math.sin(k) * r, z];
       quad(at(a, from), at(a, to), at(b, to), at(b, from), ramp, 0, flag);
     }
   }
-  function lane({ u, v, du, dv, len, w }, k, ramp) {
-    if (!len) return;
-    const at = (x, y) => [u + du * x - dv * y, v + dv * x + du * y, .07], box = (a, b, c, d, flag) => quad(at(a, c), at(b, c), at(b, d), at(a, d), ramp, 0, flag);
-    box(0, len, w - .16, w, 0); box(0, len, -w, .16 - w, 0); box(len - .2, len, -w, w, 0);
-    box(0, len * k, -w, w, DITHER);
-    for (let x = 1.4; x < len - 1; x += 2.6) for (const s of [-1, 1]) quad(at(x, 0), at(x + .45, 0), at(x - .35, s * w * .55), at(x - .8, s * w * .55), ramp, 0, 0);        // arrows
-  }
-
-  /** The bright sickle behind the blade. `k` runs from 0 to 1 over the cut. */
-  function sickle(hero, k) {
-    const side = hero.side ? 1 : -1, face = hero.face, N = 12, from = Math.max(0, k * 1.9 - .9), to = Math.min(1, k * 2.4), size = HERO.reach + .75;
-    const at = (x, r, lift) => { const a = side * (1.35 - 2.7 * x), [du, dv] = ahead(face + a * 180 / Math.PI); return [hero.u + du * r, hero.v + dv * r, 1.35 + lift * Math.cos(a) * side * .5]; };
-    for (let i = 0; i < N; i++) {
-      const a = from + (to - from) * i / N, b = from + (to - from) * (i + 1) / N, w = x => 1.05 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x - from) / Math.max(.01, to - from))) ** 1.6);
-      quad(at(a, size - w(i / N * (to - from) + from), 1), at(a, size, 1), at(b, size, 1), at(b, size - w((i + 1) / N * (to - from) + from), 1), 'petal', .1);
-    }
-  }
-
-  // ---- sparks: little squares, always whole pixels
+  /** A little square that always covers whole pixels. */
   const c = Math.cos(elev), s = Math.sin(elev);
   function square(u, v, z, size, ramp, shade = 0) {
     const h = size * px / 2, at = (x, y) => [u + x, v + y * s, z + y * c];
     quad(at(-h, -h), at(h, -h), at(h, h), at(-h, h), ramp, shade);
   }
-  /** Throw `count` sparks from a point. */
-  function burst(u, v, z, count, look, { speed = 5, up = 4, life = .5, size = 3, fall = 14, wide = TAU, face = 0 } = {}) {
-    for (let i = 0; i < count; i++) {
-      const [x, y] = ahead(face + (i / count - .5 + (i % 3) * .11) * wide * 180 / Math.PI), k = speed * (.45 + .55 * ((i * 7) % 5) / 4);
-      bits.push({ u, v, z, du: x * k, dv: y * k, dz: up * (.5 + .5 * ((i * 3) % 4) / 3), t: 0, life: life * (.7 + .3 * ((i * 5) % 3) / 2), size, fall, ramp: look[i % look.length] });
-    }
-    if (bits.length > 500) bits.splice(0, bits.length - 500);
-  }
 
   return {
-    out, burst,
-    clear() { bits.length = 0; },
+    out,
+    /** Throw `count` sparks from a point. */
+    burst(u, v, z, count, look, { speed = 5, up = 4, life = .5, size = 3, fall = 14, wide = TAU, face = 0 } = {}) {
+      for (let i = 0; i < count; i++) {
+        const [x, y] = ahead(face + (i / count - .5 + (i % 3) * .11) * wide * 180 / Math.PI), k = speed * (.45 + .55 * ((i * 7) % 5) / 4);
+        bits.push({ u, v, z, du: x * k, dv: y * k, dz: up * (.5 + .5 * ((i * 3) % 4) / 3), t: 0, life: life * (.7 + .3 * ((i * 5) % 3) / 2), size, fall, ramp: look[i % look.length] });
+      }
+      if (bits.length > 400) bits.splice(0, bits.length - 400);
+    },
+    /** A ring that runs outward, for a blast or somebody coming back. */
+    wave(u, v, r, ramp, life = .35) { waves.push({ u, v, r, ramp, life, t: 0 }); },
+    clear() { bits.length = waves.length = 0; },
     tick(dt) {
       for (const b of bits) { b.t += dt; b.u += b.du * dt; b.v += b.dv * dt; b.dz -= b.fall * dt; b.z = Math.max(.1, b.z + b.dz * dt); if (b.z <= .1) { b.du *= .8; b.dv *= .8; } }
-      for (let i = bits.length - 1; i >= 0; i--) if (bits[i].t > bits[i].life) bits.splice(i, 1);
+      for (const w of waves) w.t += dt;
+      for (const list of [bits, waves]) for (let i = list.length - 1; i >= 0; i--) if (list[i].t > list[i].life) list.splice(i, 1);
     },
-    /** Write everything that is visible now; returns the number of points. */
-    build(g, t) {
+    /**
+     * Write everything that is visible now; returns the number of points.
+     * feet: [{ u, v, ramp, big }]  shots: [{ u, v, du, dv, kind, ramp }]  line: { u, v, du, dv, far } or null  ring: radius or null
+     */
+    build({ feet = [], shots = [], line = null, ring = null }, t) {
       n = 0;
-      const { hero } = g;
-      if (hero.mode === 'swing' && hero.t > .05 && hero.t < .28) sickle(hero, (hero.t - .05) / .23);
-      for (const m of g.marks) {
-        if (m.type === 'disc') { const k = Math.min(1, m.t / (m.life - .05)); band(m.u, m.v, m.r - .2, m.r, 'error'); band(m.u, m.v, 0, m.r * k, 'error', DITHER); }
-        if (m.type === 'lane') lane(m, m.by.state === 'go' ? 1 : Math.min(1, m.by.t / .8), 'error');
-        if (m.type === 'ring' && m.r > .8) { band(m.u, m.v, m.r - m.thick * .6, m.r + m.thick * .6, 'lamp', 0, .3); band(m.u, m.v, Math.max(0, m.r - 1.5), m.r, 'lamp', DITHER, .1); }
+      if (ring !== null) { band(0, 0, ring, ring + .35, 'error', { parts: 90 }); band(0, 0, ring + .35, ring + 40, 'error', { flag: DITHER, parts: 60 }); }
+      for (const f of feet) band(f.u, f.v, f.big ? .62 : .66, f.big ? .86 : .8, f.ramp, { parts: 18 });
+      if (line) for (let d = 1.3; d < line.far; d += .62) square(line.u + line.du * d, line.v + line.dv * d, .5, 2, 'petal', .1);
+      for (const { u, v, du, dv, kind, ramp } of shots) {
+        const big = kind === 'blast' ? 8 : kind === 'long' ? 5 : 6, tail = kind === 'long' ? 9 : 4;
+        for (let i = tail; i > 0; i--) square(u - du * i * .24, v - dv * i * .24, .92, Math.max(1, Math.round(big * (1 - i / (tail + 1)))), ramp);
+        square(u, v, .92, big, ramp);
+        square(u, v, .94, Math.max(2, big - 4), 'petal', .2);
       }
-      for (const f of g.foes) if (f.type === 'beetle' && f.state === 'warn' && f.t > BEETLE.warn - .22) {                    // where it is about to snap
-        const [x, y] = ahead(f.face), reach = BEETLE.lunge * BEETLE.lungeSpeed;
-        for (let i = 0; i < 3; i++) { const d = f.r + .3 + i * reach / 3, at = (a, b) => [f.u + x * (d + a) - y * b, f.v + y * (d + a) + x * b, .07]; for (const k of [-1, 1]) quad(at(.4, 0), at(.75, 0), at(.2, .6 * k), at(-.15, .6 * k), 'error'); }
-      }
+      for (const w of waves) { const k = w.t / w.life, r = w.r * (.3 + .7 * k); band(w.u, w.v, r * (.55 + .4 * k), r, w.ramp, { z: .3 }); band(w.u, w.v, 0, r * .8, w.ramp, { flag: DITHER, z: .12 }); }
       for (const b of bits) square(b.u, b.v, b.z, Math.max(1, Math.round(b.size * (1 - .7 * b.t / b.life))), b.ramp);
-      if (hero.extra && Math.floor(t * 12) % 5 === 0) square(hero.u + .6 * Math.sin(t * 5), hero.v, 2.6, 2, 'lamp');
       return n;
     },
   };

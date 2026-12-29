@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="A magic shooter for the whole office. Everybody plays on their own phone.">
+<title>Office Dungeon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23120d1c' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23ff5a5f' d='M1 2h2v1h2V2h2v2H6v1H5v1H3V5H2V4H1z'/%3E%3C/svg%3E">
+<link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"><canvas id="picture"></canvas><canvas id="over"></canvas><div id="tools"></div></div>
+<main id="page"><p class="loading" role="status">Loading…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

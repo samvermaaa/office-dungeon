@@ -1,0 +1,1850 @@
+{
+"ramps": [
+"grass",
+"dirt",
+"bark",
+"stone",
+"leaf",
+"autumn",
+"steel",
+"gold",
+"red",
+"blue",
+"shell",
+"wood",
+"bone",
+"water",
+"dark",
+"mint",
+"error",
+"blob",
+"petal",
+"fern",
+"lamp"
+],
+"elev": 0.6283185307179586,
+"scale": 1000,
+"stride": 12,
+"pieces": {
+"arch": {
+"start": 0,
+"count": 7470,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 4.13
+},
+"bridge": {
+"start": 7470,
+"count": 3648,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 3.4
+},
+"bush_l_a": {
+"start": 11118,
+"count": 2010,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.65
+},
+"bush_l_b": {
+"start": 13128,
+"count": 1920,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.44
+},
+"bush_m_a": {
+"start": 15048,
+"count": 1800,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.1
+},
+"bush_m_b": {
+"start": 16848,
+"count": 1536,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.67
+},
+"bush_s_a": {
+"start": 18384,
+"count": 1410,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.41
+},
+"bush_s_b": {
+"start": 19794,
+"count": 1338,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.25
+},
+"campfire": {
+"start": 21132,
+"count": 3924,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.24
+},
+"candles": {
+"start": 25056,
+"count": 1212,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.5
+},
+"castle_back": {
+"start": 26268,
+"count": 6864,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 3.29
+},
+"castle_pillar": {
+"start": 33132,
+"count": 792,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.12
+},
+"castle_wall": {
+"start": 33924,
+"count": 4464,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.72
+},
+"chest": {
+"start": 38388,
+"count": 7812,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.12
+},
+"coffin": {
+"start": 46200,
+"count": 156,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.4
+},
+"core": {
+"start": 46356,
+"count": 132,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.26
+},
+"crate": {
+"start": 46488,
+"count": 4356,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.63
+},
+"crystal_a": {
+"start": 50844,
+"count": 882,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.29
+},
+"crystal_b": {
+"start": 51726,
+"count": 630,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.92
+},
+"demon.arm": {
+"start": 52356,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"demon.body": {
+"start": 54564,
+"count": 2160,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.44
+},
+"demon.hand": {
+"start": 56724,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.71
+},
+"demon.head": {
+"start": 58164,
+"count": 4452,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.83
+},
+"demon.legL": {
+"start": 62616,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"demon.legR": {
+"start": 64056,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"demon.tail": {
+"start": 65496,
+"count": 438,
+"pivot": [
+0,
+0.3,
+0.5
+],
+"radius": 1.04
+},
+"demon.wingL": {
+"start": 65934,
+"count": 684,
+"pivot": [
+-0.14,
+0.3,
+1.0
+],
+"radius": 1.52
+},
+"demon.wingR": {
+"start": 66618,
+"count": 684,
+"pivot": [
+0.14,
+0.3,
+1.0
+],
+"radius": 1.52
+},
+"dracula.arm": {
+"start": 67302,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"dracula.body": {
+"start": 69510,
+"count": 1326,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.38
+},
+"dracula.cape": {
+"start": 70836,
+"count": 612,
+"pivot": [
+0,
+0.2,
+1.06
+],
+"radius": 0.88
+},
+"dracula.hand": {
+"start": 71448,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.71
+},
+"dracula.head": {
+"start": 72888,
+"count": 3870,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.63
+},
+"dracula.legL": {
+"start": 76758,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"dracula.legR": {
+"start": 78198,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"dragon.arm": {
+"start": 79638,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"dragon.body": {
+"start": 81846,
+"count": 1560,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.43
+},
+"dragon.hand": {
+"start": 83406,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.71
+},
+"dragon.head": {
+"start": 84846,
+"count": 5796,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.81
+},
+"dragon.legL": {
+"start": 90642,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"dragon.legR": {
+"start": 92082,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"dragon.tail": {
+"start": 93522,
+"count": 1584,
+"pivot": [
+0,
+0.3,
+0.52
+],
+"radius": 1.32
+},
+"dragon.wingL": {
+"start": 95106,
+"count": 684,
+"pivot": [
+-0.14,
+0.3,
+1.0
+],
+"radius": 1.52
+},
+"dragon.wingR": {
+"start": 95790,
+"count": 684,
+"pivot": [
+0.14,
+0.3,
+1.0
+],
+"radius": 1.52
+},
+"fairy.arm": {
+"start": 96474,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"fairy.body": {
+"start": 98682,
+"count": 2880,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.62
+},
+"fairy.hand": {
+"start": 101562,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.68
+},
+"fairy.head": {
+"start": 103002,
+"count": 6513,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.71
+},
+"fairy.legL": {
+"start": 109515,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"fairy.legR": {
+"start": 110955,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"fairy.wingL": {
+"start": 112395,
+"count": 201,
+"pivot": [
+-0.1,
+0.3,
+0.96
+],
+"radius": 1.24
+},
+"fairy.wingR": {
+"start": 112596,
+"count": 201,
+"pivot": [
+0.1,
+0.3,
+0.96
+],
+"radius": 1.24
+},
+"fallen_leaves": {
+"start": 112797,
+"count": 42,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.35
+},
+"fence": {
+"start": 112839,
+"count": 660,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.56
+},
+"fern_a": {
+"start": 113499,
+"count": 210,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.29
+},
+"fern_b": {
+"start": 113709,
+"count": 210,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.96
+},
+"flag": {
+"start": 113919,
+"count": 576,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.95
+},
+"flower_a": {
+"start": 114495,
+"count": 48,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.87
+},
+"flower_b": {
+"start": 114543,
+"count": 36,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.61
+},
+"flower_c": {
+"start": 114579,
+"count": 24,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.74
+},
+"fox.arm": {
+"start": 114603,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"fox.body": {
+"start": 116811,
+"count": 2064,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.55
+},
+"fox.hand": {
+"start": 118875,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.71
+},
+"fox.head": {
+"start": 120315,
+"count": 5160,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.81
+},
+"fox.legL": {
+"start": 125475,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"fox.legR": {
+"start": 126915,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"fox.tail": {
+"start": 128355,
+"count": 1008,
+"pivot": [
+0,
+0.28,
+0.56
+],
+"radius": 1.2
+},
+"frame_branch_green": {
+"start": 129363,
+"count": 3870,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 19.12
+},
+"frame_branch_high": {
+"start": 133233,
+"count": 3870,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 19.13
+},
+"frame_branch_low": {
+"start": 137103,
+"count": 2274,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 22.42
+},
+"frame_branch_mid": {
+"start": 139377,
+"count": 2502,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 18.92
+},
+"frame_vines": {
+"start": 141879,
+"count": 294,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 14.15
+},
+"frog.arm": {
+"start": 142173,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"frog.body": {
+"start": 144381,
+"count": 1560,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.45
+},
+"frog.hand": {
+"start": 145941,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.71
+},
+"frog.head": {
+"start": 147381,
+"count": 9084,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.62
+},
+"frog.legL": {
+"start": 156465,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"frog.legR": {
+"start": 157905,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"gargoyle": {
+"start": 159345,
+"count": 3072,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.18
+},
+"gift_blast": {
+"start": 162417,
+"count": 1584,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.4
+},
+"gift_heart": {
+"start": 164001,
+"count": 900,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.46
+},
+"gift_long": {
+"start": 164901,
+"count": 198,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.61
+},
+"gift_triple": {
+"start": 165099,
+"count": 1008,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.46
+},
+"hero.arm": {
+"start": 166107,
+"count": 1728,
+"pivot": [
+0.4,
+0,
+0.96
+],
+"radius": 1.51
+},
+"hero.body": {
+"start": 167835,
+"count": 3000,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.57
+},
+"hero.cape": {
+"start": 170835,
+"count": 216,
+"pivot": [
+0,
+0.2,
+1.06
+],
+"radius": 0.78
+},
+"hero.head": {
+"start": 171051,
+"count": 2352,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.78
+},
+"hero.legL": {
+"start": 173403,
+"count": 1440,
+"pivot": [
+-0.16,
+0,
+0.5
+],
+"radius": 0.34
+},
+"hero.legR": {
+"start": 174843,
+"count": 1440,
+"pivot": [
+0.16,
+0,
+0.5
+],
+"radius": 0.34
+},
+"hero.shield": {
+"start": 176283,
+"count": 1440,
+"pivot": [
+-0.4,
+0,
+0.94
+],
+"radius": 0.9
+},
+"house_a": {
+"start": 177723,
+"count": 15432,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 3.78
+},
+"house_b": {
+"start": 193155,
+"count": 15156,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 3.51
+},
+"house_ruin": {
+"start": 208311,
+"count": 5868,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 3.29
+},
+"ice_block": {
+"start": 214179,
+"count": 1140,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.91
+},
+"ice_cliff": {
+"start": 215319,
+"count": 2100,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 3.93
+},
+"ice_spike_a": {
+"start": 217419,
+"count": 1332,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.31
+},
+"ice_spike_b": {
+"start": 218751,
+"count": 1020,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.94
+},
+"ice_wall": {
+"start": 219771,
+"count": 2736,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.67
+},
+"lantern": {
+"start": 222507,
+"count": 1236,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.86
+},
+"lily": {
+"start": 223743,
+"count": 81,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.45
+},
+"log": {
+"start": 223824,
+"count": 972,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.51
+},
+"menhir_a": {
+"start": 224796,
+"count": 732,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.11
+},
+"menhir_b": {
+"start": 225528,
+"count": 732,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.95
+},
+"minotaur.arm": {
+"start": 226260,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"minotaur.body": {
+"start": 228468,
+"count": 2376,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.52
+},
+"minotaur.hand": {
+"start": 230844,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.75
+},
+"minotaur.head": {
+"start": 232284,
+"count": 6228,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 1.09
+},
+"minotaur.legL": {
+"start": 238512,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"minotaur.legR": {
+"start": 239952,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"minotaur.tail": {
+"start": 241392,
+"count": 456,
+"pivot": [
+0,
+0.32,
+0.56
+],
+"radius": 0.87
+},
+"mushrooms": {
+"start": 241848,
+"count": 1344,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.64
+},
+"orb": {
+"start": 243192,
+"count": 480,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.4
+},
+"panda.arm": {
+"start": 243672,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"panda.body": {
+"start": 245880,
+"count": 2424,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.55
+},
+"panda.hand": {
+"start": 248304,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.73
+},
+"panda.head": {
+"start": 249744,
+"count": 6480,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.62
+},
+"panda.legL": {
+"start": 256224,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"panda.legR": {
+"start": 257664,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"panda.tail": {
+"start": 259104,
+"count": 240,
+"pivot": [
+0,
+0.34,
+0.54
+],
+"radius": 0.53
+},
+"phoenix.arm": {
+"start": 259344,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"phoenix.body": {
+"start": 261552,
+"count": 1560,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.4
+},
+"phoenix.hand": {
+"start": 263112,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.69
+},
+"phoenix.head": {
+"start": 264552,
+"count": 4536,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.76
+},
+"phoenix.legL": {
+"start": 269088,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"phoenix.legR": {
+"start": 270528,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"phoenix.tail": {
+"start": 271968,
+"count": 1260,
+"pivot": [
+0,
+0.28,
+0.56
+],
+"radius": 1.25
+},
+"phoenix.wingL": {
+"start": 273228,
+"count": 348,
+"pivot": [
+-0.22,
+0.2,
+0.98
+],
+"radius": 1.42
+},
+"phoenix.wingR": {
+"start": 273576,
+"count": 348,
+"pivot": [
+0.22,
+0.2,
+0.98
+],
+"radius": 1.42
+},
+"pillar_broken": {
+"start": 273924,
+"count": 852,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.4
+},
+"pillar_fallen": {
+"start": 274776,
+"count": 852,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.91
+},
+"pillar_tall": {
+"start": 275628,
+"count": 1440,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.95
+},
+"pine_snow": {
+"start": 277068,
+"count": 6054,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.27
+},
+"plinth": {
+"start": 283122,
+"count": 264,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.3
+},
+"pot": {
+"start": 283386,
+"count": 420,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.26
+},
+"reeds_a": {
+"start": 283806,
+"count": 57,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.2
+},
+"reeds_b": {
+"start": 283863,
+"count": 42,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.17
+},
+"ribs": {
+"start": 283905,
+"count": 6480,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.44
+},
+"rock_l_a": {
+"start": 290385,
+"count": 360,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.78
+},
+"rock_l_b": {
+"start": 290745,
+"count": 360,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.55
+},
+"rock_m_a": {
+"start": 291105,
+"count": 360,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.97
+},
+"rock_m_b": {
+"start": 291465,
+"count": 360,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.94
+},
+"rock_s_a": {
+"start": 291825,
+"count": 360,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.55
+},
+"rock_s_b": {
+"start": 292185,
+"count": 360,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.52
+},
+"shade.gift": {
+"start": 292545,
+"count": 48,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.42
+},
+"shade.hero": {
+"start": 292593,
+"count": 48,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.92
+},
+"shade.orb": {
+"start": 292641,
+"count": 48,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.4
+},
+"shrine": {
+"start": 292689,
+"count": 1458,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.33
+},
+"signpost": {
+"start": 294147,
+"count": 300,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.92
+},
+"skull": {
+"start": 294447,
+"count": 3840,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.42
+},
+"slab_a": {
+"start": 298287,
+"count": 132,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.9
+},
+"slab_b": {
+"start": 298419,
+"count": 132,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.79
+},
+"slab_c": {
+"start": 298551,
+"count": 132,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.6
+},
+"snow_heap_a": {
+"start": 298683,
+"count": 1200,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.34
+},
+"snowman": {
+"start": 299883,
+"count": 2136,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.14
+},
+"stump": {
+"start": 302019,
+"count": 2388,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.22
+},
+"tent": {
+"start": 304407,
+"count": 228,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.09
+},
+"throne": {
+"start": 304635,
+"count": 2112,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.85
+},
+"tree_far_a": {
+"start": 306747,
+"count": 1428,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.06
+},
+"tree_far_b": {
+"start": 308175,
+"count": 1428,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.62
+},
+"tree_great": {
+"start": 309603,
+"count": 26100,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 9.46
+},
+"tree_mid_a": {
+"start": 335703,
+"count": 8634,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 3.6
+},
+"tree_mid_b": {
+"start": 344337,
+"count": 6408,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.84
+},
+"tuft_a": {
+"start": 350745,
+"count": 15,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.5
+},
+"tuft_b": {
+"start": 350760,
+"count": 15,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.48
+},
+"tuft_c": {
+"start": 350775,
+"count": 15,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.47
+},
+"tuft_d": {
+"start": 350790,
+"count": 15,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.29
+},
+"unicorn.arm": {
+"start": 350805,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"unicorn.body": {
+"start": 353013,
+"count": 2280,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.41
+},
+"unicorn.hand": {
+"start": 355293,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.71
+},
+"unicorn.head": {
+"start": 356733,
+"count": 5976,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.73
+},
+"unicorn.legL": {
+"start": 362709,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"unicorn.legR": {
+"start": 364149,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"unicorn.tail": {
+"start": 365589,
+"count": 960,
+"pivot": [
+0,
+0.34,
+0.62
+],
+"radius": 0.94
+},
+"wall_a": {
+"start": 366549,
+"count": 1812,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.86
+},
+"wall_b": {
+"start": 368361,
+"count": 1488,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 2.36
+},
+"well": {
+"start": 369849,
+"count": 5388,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 1.49
+},
+"yeti.arm": {
+"start": 375237,
+"count": 2208,
+"pivot": [
+0.38,
+0,
+0.94
+],
+"radius": 1.39
+},
+"yeti.body": {
+"start": 377445,
+"count": 7440,
+"pivot": [
+0,
+0,
+0
+],
+"radius": 0.61
+},
+"yeti.hand": {
+"start": 384885,
+"count": 1440,
+"pivot": [
+-0.38,
+0,
+0.94
+],
+"radius": 0.76
+},
+"yeti.head": {
+"start": 386325,
+"count": 11820,
+"pivot": [
+0,
+0,
+1.08
+],
+"radius": 0.68
+},
+"yeti.legL": {
+"start": 398145,
+"count": 1440,
+"pivot": [
+-0.17,
+0,
+0.5
+],
+"radius": 0.35
+},
+"yeti.legR": {
+"start": 399585,
+"count": 1440,
+"pivot": [
+0.17,
+0,
+0.5
+],
+"radius": 0.35
+}
+}
+}

@@ -40,6 +40,14 @@ const MOOD = {
     fern: ['17142a', '28223f', '3e3459', '594a75', '7b6892', 'a18fb0'], stone: ['1c1a26', '312e40', '48445a', '655f76', '867f92', 'b0a8b5'], bark: ['130f1a', '241b2b', '382a3d', '513e52', '6e576c', '907888'],
     autumn: ['2a0f22', '4b1830', '71233c', '9a3145', 'c24a50', 'e4756a'], petal: ['6f5f86', 'a996bd', 'cbb9d6', 'efe2f2', 'ffffff', 'ffffff'],
   },
+  frost: {                                                   // snow, blue ice and dark pines
+    grass: ['3c5470', '6a8bab', '9dbdd3', 'c3dbe7', 'dfeef3', 'f8ffff'], dirt: ['2c4a6b', '3d6a90', '5a92b5', '7fb5cf', 'a8d4e2', 'd4f0f5'], leaf: ['0f2330', '17384a', '1f5058', '2f6c68', '4b8b7c', '7db39a'],
+    fern: ['17303c', '24505c', '36706f', '55918a', '84b5a6', 'b9d9c8'], stone: ['2a3346', '47546b', '68788f', '8b9db1', 'b3c3d0', 'dbe7ec'], water: ['1c3f66', '2f6a9c', '4f97c4', '7fc1df', 'b3e2f0', 'ebfcff'],
+    petal: ['7f9cba', 'b4cbdd', 'd8e8f1', 'edf7fa', 'ffffff', 'ffffff'],
+  },
+  castle: {                                                  // cold stone by candle light
+    stone: ['14131d', '2b2939', '424055', '5d5b72', '7d7a92', 'a7a4ba'], grass: ['14131d', '2b2939', '424055', '5d5b72', '7d7a92', 'a7a4ba'], wood: ['1d0f12', '3a1f1e', '5a3029', '7c4636', 'a06348', 'c58a63'],
+  },
 };
 
 /** Colours for a mood, as one flat list in ramp order: six [r, g, b] per ramp. */
