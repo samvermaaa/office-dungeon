@@ -2,7 +2,7 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { health, MOST, nameOf, PORT, reply, Sandbox, SPARE, TAG } from './_sandbox.js';
+import { health, MOST, nameOf, PORT, reply, Sandbox, SPARES, TAG } from './_sandbox.js';
 
 const LETTERS = 'BCDFGHJKLMNPQRSTVWX', MINUTES = 45;        // 45 minutes is the longest the free plan allows
 
@@ -20,9 +20,9 @@ export async function POST() {
   try {
     if (await running() >= MOST) return reply(503, { error: 'Too many games are open right now. Please try again in a few minutes.' });
     const code = Array.from({ length: 4 }, () => LETTERS[randomInt(LETTERS.length)]).join(''), hostKey = randomBytes(16).toString('hex');
-    box = await Sandbox.create({ name: nameOf(code), region: 'bom1', ports: [PORT, SPARE], timeout: MINUTES * 60_000, resources: { vcpus: 1 }, persistent: false, tags: TAG });
+    box = await Sandbox.create({ name: nameOf(code), region: 'bom1', ports: [PORT, ...SPARES], timeout: MINUTES * 60_000, resources: { vcpus: 1 }, persistent: false, tags: TAG });
     await box.writeFiles([{ path: 'server.mjs', content: await readFile(join(process.cwd(), 'build', 'server.mjs')) }]);
-    await box.runCommand({ cmd: 'node', args: ['server.mjs'], detached: true, env: { EVENT_CODE: code, HOST_KEY: hostKey, PORT: String(PORT), SPARE_PORT: String(SPARE) } });
+    await box.runCommand({ cmd: 'node', args: ['server.mjs'], detached: true, env: { EVENT_CODE: code, HOST_KEY: hostKey, PORT: String(PORT), SPARE_PORTS: SPARES.join() } });
     for (let i = 0; i < 40; i++) { if (await health(box)) return reply(200, { code, hostKey }); await new Promise(r => setTimeout(r, 250)); }
     throw new Error('The game server did not start');
   } catch (e) {

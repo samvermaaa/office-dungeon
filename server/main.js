@@ -34,7 +34,7 @@ const answer = (req, res) => {
   }
   if (path === '/api/find') {
     const code = String(url.searchParams.get('code')).toUpperCase();
-    return hubs.has(code) ? json(res, 200, { url: `/play/${code}`, spare: `/play/${code}` }) : json(res, 404, { error: 'No game has this code.' });
+    return hubs.has(code) ? json(res, 200, { url: `/play/${code}`, spares: [1, 2, 3].map(n => `/play/${code}?${n}`) }) : json(res, 404, { error: 'No game has this code.' });
   }
   const file = normalize(join(DIST, path === '/' ? 'index.html' : path));
   if (!file.startsWith(DIST + sep) || !existsSync(file) || !statSync(file).isFile()) return json(res, 404, { error: 'Not found.' });
@@ -48,9 +48,9 @@ const upgrade = (req, socket, head) => {
   if (!hub) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); return; }
   sockets.handleUpgrade(req, socket, head, ws => hub.connect(ws));
 };
-/** The same game on one more port. On Vercel every port has its own address, so a phone can keep a spare line on another route. */
+/** The same game on a few more ports. On Vercel every port has its own address, so a phone can keep a spare line on another route. */
 const serve = port => createServer(answer).on('upgrade', upgrade).listen(port);
-if (process.env.SPARE_PORT) serve(process.env.SPARE_PORT);
+for (const port of process.env.SPARE_PORTS?.split(',') ?? []) serve(port);
 
 // A steady clock: if the computer was busy, the missed steps are made up, but never more than a quarter of a second.
 let last = performance.now(), debt = 0, slowest = 0;

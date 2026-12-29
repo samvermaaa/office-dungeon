@@ -23,8 +23,9 @@ Left thumb walks, right thumb aims and shoots, a tap on the right shoots the nea
 
 - **A game with short rounds.** A round takes about half a minute to a minute and a half, so it fits in a break, and people who are out can watch.
 - **The server decides everything.** Phones only send what the thumbs do. The server moves players, checks hits and counts knockouts, so a changed phone cannot cheat its way to speed or hits. (An aim helper on someone's own phone would still work.)
-- **It feels instant anyway.** Your phone shows your own steps at once, using the same code as the server, and corrects itself when the answer comes. Other players are shown about 0.12 seconds late so they move smoothly.
-- **Dropped phones come back.** Each phone keeps a secret for its player. After a lost signal it reconnects by itself as the same player.
+- **It feels instant anyway.** Your phone shows your own steps at once, using the same code as the server, and corrects itself when the answer comes. Other players are shown about 0.12 seconds late so they move smoothly. Because of that, the server judges a shot by what its shooter saw, looking back half a second at most. The price: now and then you are hit just after you stepped aside.
+- **Dropped phones come back.** Each phone keeps a secret for its player. After a lost signal it reconnects by itself as the same player, in the same place.
+- **Two lines instead of one.** Lines to Vercel are cut now and then (see below). So each phone keeps two open, to two addresses. Both carry the same steps and the same picture, and one may be cut without a hiccup.
 - **Fair maps.** Every map is written as one half and mirrored. If teams are uneven, the smaller team gets more hearts. Characters only change looks.
 - **Works on an upright phone.** The game turns itself sideways, so it also works with rotation locked.
 - **No database, no accounts.** An event lives in the memory of one process and is gone afterwards.
@@ -58,7 +59,7 @@ To rebuild the art: `blender --background --factory-startup --python art/pieces.
 
 ## What was tested
 
-- 29 automatic tests: rules, no cheating with speed or fire rate, fair and connected maps, every crowd from 2 to 60 ending with one winner, and a final that is still played when everybody's internet fails for a while.
+- 38 automatic tests: rules, no cheating with speed or fire rate, shots that count when they touch what the shooter saw, cut lines, fair and connected maps, every crowd from 2 to 60 ending with one winner, and a final that is still played when everybody's internet fails for a while.
 - 60 simulated phones against a real Vercel Sandbox in Mumbai, while one phone lost its connection every 4 seconds:
 
 | Where the phones ran | Mode | Length | Lines cut by the network | Came back as the wrong player | Round trip, typical |

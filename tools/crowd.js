@@ -14,8 +14,8 @@ if (!address) {
   const made = await post('/api/create');
   if (made.error) throw new Error(made.error);
   ({ code, hostKey } = made);
-  const { url, spare } = await (await fetch(`${base}/api/find?code=${code}`)).json();
-  [address, second] = [url, spare].map(u => u && new URL(u, base.replace(/^http/, 'ws')).href);
+  const { url, spares } = await (await fetch(`${base}/api/find?code=${code}`)).json();
+  [address, second] = [url, spares?.[0]].map(u => u && new URL(u, base.replace(/^http/, 'ws')).href);
 }
 const rtt = [], gaps = [], problems = [], phones = [];
 const closed = {}, story = [], tell = text => { const t = Math.round(performance.now() / 1000); if (story.at(-1)?.[1] === text) story.at(-1)[2]++; else story.push([t, text, 1]); };
