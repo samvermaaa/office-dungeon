@@ -8,12 +8,13 @@ import { packAngle, TICKS } from '../shared/rules.js';
 import { createEvent } from './event.js';
 
 const EVERY = 2;                                             // send where everybody is every second step, 15 times a second
+const SILENT = 10;                                           // seconds without a word before a phone counts as gone. A phone says something every 2 seconds.
 const RATE = 60;                                             // messages a second from one phone before the rest are dropped
 const r2 = n => Math.round(n * 100) / 100;
 
 export function createHub({ code, hostKey }) {
   const event = createEvent({ code, hostKey }), lines = new Set();
-  let sent = -1, idle = 0, beats = 0;
+  let sent = -1, idle = 0, beats = 0, silent = 0;
 
   const send = (line, body) => { if (line.ws.readyState === 1 && line.ws.bufferedAmount < 200_000) line.ws.send(typeof body === 'string' ? body : JSON.stringify(body)); };
 
@@ -59,17 +60,17 @@ export function createHub({ code, hostKey }) {
 
   return {
     event,
-    get count() { return lines.size; }, get idle() { return idle; },
+    get count() { return lines.size; }, get idle() { return idle; }, get silent() { return silent; },
     connect(ws) {
-      const line = { ws, id: null, field: null, match: null, wanted: null, heard: 0, alive: true };
+      const line = { ws, id: null, field: null, match: null, wanted: null, heard: 0, last: beats };
       lines.add(line);
       ws.on('message', (data, binary) => {
+        line.last = beats;
         if (binary || ++line.heard > RATE) return;
         let m;
         try { m = JSON.parse(data); } catch { return; }
         if (m && typeof m === 'object') hear(line, m);
       });
-      ws.on('pong', () => { line.alive = true; });
       ws.on('error', () => {});
       ws.on('close', () => { lines.delete(line); if (line.id !== null && ![...lines].some(l => l.id === line.id)) event.leave(line.id); });
       setTimeout(() => { if (line.id === null) ws.close(); }, 10_000).unref();
@@ -79,7 +80,7 @@ export function createHub({ code, hostKey }) {
       event.tick();
       if (beats % TICKS === 0) { idle = lines.size ? 0 : idle + 1; for (const l of lines) l.heard = 0; }
       // Is everybody still there? A phone that lost its signal does not say goodbye.
-      if (beats % (TICKS * 5) === 0) for (const l of lines) { if (!l.alive) l.ws.terminate(); else { l.alive = false; l.ws.ping(); } }
+      if (beats % TICKS === 0) for (const l of lines) if (beats - l.last > SILENT * TICKS) { silent++; l.ws.terminate(); }
       if (event.version !== sent) {
         sent = event.version;
         const text = JSON.stringify({ t: 'event', ...event.view() });

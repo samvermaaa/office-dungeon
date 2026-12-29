@@ -22,7 +22,7 @@ if (ONE) open(ONE, process.env.HOST_KEY);
 const json = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }); res.end(JSON.stringify(body)); };
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://x'), path = decodeURIComponent(url.pathname);
-  if (path === '/health') return json(res, 200, { ok: true, people: [...hubs.values()].reduce((n, h) => n + h.count, 0), load: process.cpuUsage() });
+  if (path === '/health') return json(res, 200, { ok: true, people: [...hubs.values()].reduce((n, h) => n + h.count, 0), silent: [...hubs.values()].reduce((n, h) => n + h.silent, 0), up: Math.round(process.uptime()), slowest: Math.round(slowest), clock: [...hubs.values()][0]?.event.clock, load: process.cpuUsage() });
   if (ONE) return json(res, 404, { error: 'Not here.' });
   if (path === '/api/create' && req.method === 'POST') {
     if (hubs.size >= 20) return json(res, 503, { error: 'Too many games are open. Try again later.' });
@@ -50,9 +50,10 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 // A steady clock: if the computer was busy, the missed steps are made up, but never more than a quarter of a second.
-let last = performance.now(), debt = 0;
+let last = performance.now(), debt = 0, slowest = 0;
 setInterval(() => {
   const now = performance.now();
+  slowest = Math.max(slowest, now - last);
   debt = Math.min(debt + (now - last) / 1000 * TICKS, TICKS / 4);
   last = now;
   for (; debt >= 1; debt--) for (const h of hubs.values()) h.tick();

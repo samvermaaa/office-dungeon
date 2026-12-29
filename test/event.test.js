@@ -79,3 +79,14 @@ test('secrets are never shown to others', () => {
   const seen = JSON.stringify(e.view());
   assert.ok(!seen.includes(p.token) && !seen.includes('host-secret'));
 });
+
+test('when the internet of the whole office fails between rounds, the final is still played', () => {
+  const e = createEvent({ hostKey: 'k', seed: 5 }), ids = Array.from({ length: 24 }, (_, i) => e.join({ name: `P${i}` }).id);
+  e.set({ mode: 'knockouts' });
+  assert.equal(e.start(), null);
+  for (const id of ids) e.leave(id);                         // away for the whole round, much longer than the grace time
+  while (e.fields.length > 1) e.tick();
+  for (let i = 0; i < TICKS; i++) e.tick();
+  assert.equal(e.phase, 'play');
+  assert.ok(e.fields[0].match.all.size > 1);
+});

@@ -7,7 +7,7 @@ import { createBot } from './bots.js';
 import { createMatch } from './match.js';
 import { arenas, nextRound, shuffle, through } from './tournament.js';
 
-export const LIMIT = { players: 60, people: 100, grace: 15 };   // someone away for longer than `grace` seconds misses the next round
+export const LIMIT = { players: 60, people: 100, grace: 30 };   // someone away for longer than `grace` seconds misses the next round
 const BREAK = 5, SHOW = 4;                                   // seconds before a round, and after it
 const BOTS = ['Byte', 'Pixel', 'Widget', 'Gizmo', 'Sprocket', 'Cookie', 'Turbo', 'Biscuit', 'Nugget', 'Pickle', 'Waffle', 'Noodle'];
 
@@ -114,7 +114,7 @@ export function createEvent({ code = 'LOCAL', hostKey, seed = randomInt(2 ** 31)
   function done(field, best) { Object.assign(field, { state: 'done', best, match: null }); touch(); }
   /** Set up the next match of an arena, a few seconds before it begins. */
   function prepare(field) {
-    const ids = field.ids.filter(id => people.has(id) && here(people.get(id))), use = ids.length ? ids : field.ids.slice(0, 1);
+    const all = field.ids.filter(id => people.has(id)), ids = all.filter(id => here(people.get(id))), use = ids.length > 1 ? ids : all;       // if nearly everybody is away, the internet is down: wait for them instead of naming a winner
     if (use.length <= 1) return done(field, use);
     field.ids = use;
     field.round++;

@@ -58,9 +58,20 @@ To rebuild the art: `blender --background --factory-startup --python art/pieces.
 
 ## What was tested
 
-- 28 automatic tests: rules, no cheating with speed or fire rate, fair and connected maps, and every crowd from 2 to 60 ending with one winner.
-- 60 simulated phones on my own laptop, in both modes, while one phone lost its connection every 4 seconds. All that came back got their own player back (27 of 27 and 95 of 95), and both events ended with one winner.
+- 29 automatic tests: rules, no cheating with speed or fire rate, fair and connected maps, every crowd from 2 to 60 ending with one winner, and a final that is still played when everybody's internet fails for a while.
+- 60 simulated phones against a real Vercel Sandbox in Mumbai, while one phone lost its connection every 4 seconds:
+
+| Where the phones ran | Mode | Length | Lines cut by the network | Came back as the wrong player | Round trip, typical |
+|---|---|---|---|---|---|
+| A second machine at Vercel | Last One Standing | 2 min | 0 | 0 | 4 ms |
+| A second machine at Vercel | Most Knockouts | 6.4 min | 0 | 0 | 4 ms |
+| My laptop on my home internet | Most Knockouts | 6.4 min | 216 | 0 | 107 ms |
+
+- The server used about 8% of one processor core or less in these runs. A new game took 5 to 6 seconds to open.
+- 30 simulated phones on my home internet played a whole tournament with no lines cut.
 - By hand in a desktop browser at phone size, against computer players.
+
+**Known problem:** with 60 phones on my one home connection, many lines went quiet at the same moments and were cut. Every phone reconnected by itself and each event still ended with one winner, but players would notice it. It did not happen inside Vercel, so I think it is my connection, but I have not proved that. A big office should try it on its own Wi-Fi first, or let some people use mobile data.
 
 **Not tested yet:** real phones, a real crowd, and mobile networks.
 

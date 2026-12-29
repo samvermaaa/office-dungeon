@@ -150,7 +150,7 @@ function hear(m) {
     event.at = performance.now();
     people = new Map(m.people.map(p => [p.id, p]));
     if (m.phase === 'lobby') { setPlaying(false); lobby(); } else if (m.phase === 'done') { setPlaying(false); results(); } else if (playing) tools(); else if (!world.match) show('wait', '<p class="loading panel" role="status">Finding your arena…</p>');
-  } else if (m.t === 'match') { world.open(m, me.id, people); matchAt = performance.now(); if (playing) { controls.clear(); fit(); tools(); } else setPlaying(true); } else if (m.t === 's') world.snapshot(m); else if (m.t === 'no') toast(m.text);
+  } else if (m.t === 'match') { outbox = []; world.open(m, me.id, people); matchAt = performance.now(); if (playing) { controls.clear(); fit(); tools(); } else setPlaying(true); } else if (m.t === 's') world.snapshot(m); else if (m.t === 'no') toast(m.text);
 }
 
 // ---- buttons over the arena
@@ -216,7 +216,8 @@ function loop(now) {
   if (playing && world.match) {
     rest = Math.min(rest + dt, STEP * 4);
     while (rest >= STEP) { rest -= STEP; tickMe(); }
-    if (outbox.length) { line?.send({ t: 'i', s: outbox }); outbox = []; }
+    // two steps in one message, 15 messages a second: easier on the Wi-Fi
+    if (outbox.length > 1) { line?.send({ t: 'i', s: outbox }); outbox = []; }
     world.frame(dt, t, rest / STEP, !world.self() && size[0] > 1000);
     hud.draw({ size, scale, view, world, controls, safe, big: message(), lost });
     if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) tools();
