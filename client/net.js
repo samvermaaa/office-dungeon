@@ -21,7 +21,7 @@ export async function api(path, options) {
  * Everything else (who is here, a new round) goes over the first line. When that one is quiet, the second takes its place.
  */
 export function connect(code, hello, on) {
-  let ws = null, spare = null, where = [], second = 1, fell = 0, tries = 0, over = false, timer = 0, warn = 0, known = false, picture = 0, token = memory.get(`token:${code}`);
+  let ws = null, spare = null, where = [], second = 1, fell = 0, tries = 0, over = false, timer = 0, warn = 0, known = false, tested = false, picture = 0, token = memory.get(`token:${code}`);
   const hostKey = memory.get(`host:${code}`), say = (s, m) => { if (s?.readyState === 1) s.send(JSON.stringify(m)); };
   const heard = new WeakMap(), quiet = s => Date.now() - (heard.get(s) ?? 0);
   const stop = text => { over = true; clearTimeout(timer); clearTimeout(warn); clearInterval(watch); ws?.close(); spare?.close(); if (text) on.state('ended', text); };
@@ -31,6 +31,7 @@ export function connect(code, hello, on) {
   function use(socket) {
     ws = socket;
     known = false;
+    tested = ws.readyState === 1;                            // it was the second line until now, so silence means the same as before
     ws.onmessage = e => {
       heard.set(socket, Date.now());
       if (socket !== ws) return;
@@ -41,7 +42,7 @@ export function connect(code, hello, on) {
       on.message(m);
     };
     ws.onclose = () => { if (socket === ws) next(); };
-    const greet = () => { heard.set(socket, Date.now()); say(socket, { t: 'hello', token, key: hostKey, at: on.at(), ...hello }); };
+    const greet = () => { if (!tested) heard.set(socket, Date.now()); say(socket, { t: 'hello', token, key: hostKey, at: on.at(), ...hello }); };
     if (ws.readyState === 1) greet(); else ws.onopen = greet;
   }
   function keepSpare() {
@@ -83,7 +84,7 @@ export function connect(code, hello, on) {
     if (slept) { for (const s of [ws, spare]) if (s) heard.set(s, looked); }
     const match = Date.now() - picture < 3000;               // pictures come 15 times a second, so in a match silence is noticed sooner
     if (spare?.readyState === 1 && quiet(spare) > (match ? 1100 : 2500)) dropSpare(spare);
-    if (ws && quiet(ws) > (ws.readyState !== 1 ? 5000 : known && match ? 900 : 2500)) return next();
+    if (ws && quiet(ws) > (ws.readyState !== 1 ? 5000 : (known || tested) && match ? 900 : 2500)) return next();
     if (++beat % 2) return;
     say(ws, { t: 'ping' });
     say(spare, { t: 'ping' });
