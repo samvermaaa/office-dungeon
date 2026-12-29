@@ -20,7 +20,7 @@ const hubs = new Map(), open = (code, hostKey) => { const h = createHub({ code, 
 if (ONE) open(ONE, process.env.HOST_KEY);
 
 const json = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }); res.end(JSON.stringify(body)); };
-const server = createServer((req, res) => {
+const answer = (req, res) => {
   const url = new URL(req.url, 'http://x'), path = decodeURIComponent(url.pathname);
   if (path === '/health') return json(res, 200, { ok: true, people: [...hubs.values()].reduce((n, h) => n + h.count, 0), silent: [...hubs.values()].reduce((n, h) => n + h.silent, 0), up: Math.round(process.uptime()), slowest: Math.round(slowest), clock: [...hubs.values()][0]?.event.clock, load: process.cpuUsage() });
   if (ONE) return json(res, 404, { error: 'Not here.' });
@@ -34,20 +34,23 @@ const server = createServer((req, res) => {
   }
   if (path === '/api/find') {
     const code = String(url.searchParams.get('code')).toUpperCase();
-    return hubs.has(code) ? json(res, 200, { url: `/play/${code}` }) : json(res, 404, { error: 'No game has this code.' });
+    return hubs.has(code) ? json(res, 200, { url: `/play/${code}`, spare: `/play/${code}` }) : json(res, 404, { error: 'No game has this code.' });
   }
   const file = normalize(join(DIST, path === '/' ? 'index.html' : path));
   if (!file.startsWith(DIST + sep) || !existsSync(file) || !statSync(file).isFile()) return json(res, 404, { error: 'Not found.' });
   res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
   createReadStream(file).pipe(res);
-});
+};
 
 const sockets = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false });
-server.on('upgrade', (req, socket, head) => {
+const upgrade = (req, socket, head) => {
   const code = /^\/play\/([A-Z]{4,6})$/.exec(new URL(req.url, 'http://x').pathname)?.[1], hub = hubs.get(code);
   if (!hub) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); return; }
   sockets.handleUpgrade(req, socket, head, ws => hub.connect(ws));
-});
+};
+/** The same game on one more port. On Vercel every port has its own address, so a phone can keep a spare line on another route. */
+const serve = port => createServer(answer).on('upgrade', upgrade).listen(port);
+if (process.env.SPARE_PORT) serve(process.env.SPARE_PORT);
 
 // A steady clock: if the computer was busy, the missed steps are made up, but never more than a quarter of a second.
 let last = performance.now(), debt = 0, slowest = 0;
@@ -64,7 +67,7 @@ setInterval(() => {
   for (const [code, h] of hubs) if (h.idle > 10 * 60) { hubs.delete(code); h.close(); if (ONE) process.exit(0); }
 }, 10_000).unref();
 
-server.listen(PORT, () => {
+serve(PORT).on('listening', () => {
   if (ONE) return console.log(`Event ${ONE} is open on port ${PORT}`);
   const lan = Object.values(networkInterfaces()).flat().find(n => n.family === 'IPv4' && !n.internal)?.address;
   console.log(`On this computer:  http://localhost:${PORT}\nPhones on your Wi-Fi: http://${lan ?? 'your-ip'}:${PORT}`);

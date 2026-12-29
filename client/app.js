@@ -99,7 +99,7 @@ function enter(c, watch) {
   show('wait', '<p class="loading panel" role="status">Joining…</p>');
   line?.stop();
   line = connect(c, { name: memory.get('name') ?? '', skin, watch }, {
-    message: hear,
+    message: hear, at: () => world.place(),
     state(s, text) {
       lost = s === 'lost';
       if (s === 'ended') { line = null; event = null; me = null; world.close(); home(); toast(text); }
@@ -146,7 +146,7 @@ function results() {
 
 // ---- what the server says
 function hear(m) {
-  if (m.t === 'you') { me = m; skin = m.skin; } else if (m.t === 'event') {
+  if (m.t === 'you') { me = m; skin = m.skin; if (m.same) { outbox = []; line.send({ t: 'i', s: world.unanswered() }); } } else if (m.t === 'event') {
     event = m;
     event.at = performance.now();
     people = new Map(m.people.map(p => [p.id, p]));

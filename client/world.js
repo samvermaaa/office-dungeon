@@ -36,7 +36,7 @@ export function createWorld(view, sound) {
     close();
     setMap(msg.map);
     m = {
-      id: msg.field, kind: msg.kind, map: openMap(msg.map), name: msg.map, length: msg.length, me, tick: msg.tick, clock: msg.tick, offset: null, moving: false, players: new Map(), gifts: new Map(), shots: [], late: [], feed: [],
+      id: msg.field, round: msg.round, kind: msg.kind, map: openMap(msg.map), name: msg.map, length: msg.length, me, tick: msg.tick, seenTick: -1e9, clock: msg.tick, offset: null, moving: false, players: new Map(), gifts: new Map(), shots: [], late: [], feed: [],
       seq: 0, steps: [], ack: 0, wait: 0, back: 0, wand: 'spark', ammo: 0, body: null, slip: [0, 0], aim: 0, autoFor: 0, want: 0, shake: 0, cam: null, ended: null,
     };
     msg.who.forEach((w, i) => {
@@ -106,7 +106,8 @@ export function createWorld(view, sound) {
     }
   }
   function snapshot(s) {
-    if (!m) return;
+    if (!m || (s.q && (s.q[0] !== m.id || s.q[1] !== m.round)) || s.k <= m.seenTick) return;         // both lines bring every picture: the first one counts
+    m.seenTick = s.k;
     const now = performance.now() / 1000 * TICKS, sample = now - s.k;
     m.moving = s.k !== m.tick;
     m.offset = m.offset === null || !m.moving || Math.abs(sample - m.offset) > 15 ? sample : m.offset + (sample - m.offset) * (sample < m.offset ? .25 : .04);
@@ -262,5 +263,7 @@ export function createWorld(view, sound) {
   }
   /** Somebody else to look at, for those who are out. */
   const nextView = () => { const alive = m ? [...m.players.values()].filter(up) : []; if (alive.length) watching = alive[(alive.findIndex(p => p.id === watching) + 1) % alive.length].id; };
-  return { open, close, snapshot, step, frame, setMap, nextView, friend, up, self, get match() { return m; } };
+  /** Where I am in the match, so that a new line can carry on from here; and my steps that the server may not have. */
+  const place = () => (m ? { f: m.id, r: m.round, k: m.tick } : undefined), unanswered = () => m?.steps.slice(-12) ?? [];
+  return { place, unanswered, open, close, snapshot, step, frame, setMap, nextView, friend, up, self, get match() { return m; } };
 }

@@ -34,6 +34,7 @@ export function createEvent({ code = 'LOCAL', hostKey, seed = randomInt(2 ** 31)
   function join({ token, name, skin, watch, key } = {}) {
     const known = token && [...people.values()].find(p => p.token === token && !p.bot), host = !!hostKey && key === hostKey;
     if (known) {
+      if (known.online && (known.host || !host)) return known;    // only changed lines: nothing new for the others
       Object.assign(known, { online: true, host: known.host || host });
       fields.forEach(f => f.match?.away(known.id, false));
       touch();

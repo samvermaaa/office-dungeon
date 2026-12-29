@@ -14,46 +14,75 @@ export async function api(path, options) {
   return body;
 }
 
-/** on: { message(m), state('open' | 'lost' | 'ended', text) } */
+/**
+ * on: { message(m), state('open' | 'lost' | 'ended', text), at() }
+ * Two lines to two addresses are open. Both bring the picture of the match and both carry my steps, so one may be cut without a hiccup.
+ * Everything else (who is here, a new round) goes over the first line. When that one is quiet, the second takes its place.
+ */
 export function connect(code, hello, on) {
-  let ws = null, tries = 0, over = false, timer = 0, heard = 0, address = null, token = memory.get(`token:${code}`);
-  const hostKey = memory.get(`host:${code}`);
-  const stop = text => { over = true; clearTimeout(timer); clearInterval(watch); ws?.close(); if (text) on.state('ended', text); };
-  async function open() {
-    try {
-      // the first try after a cut goes straight back to the same address, so a short break costs very little
-      if (!address || tries !== 1) address = new URL((await api(`/api/find?code=${code}`)).url, location.href.replace(/^http/, 'ws'));
-      if (over) return;
-      ws = new WebSocket(address);
-      const mine = ws;
-      ws.onopen = () => { heard = Date.now(); ws.send(JSON.stringify({ t: 'hello', token, key: hostKey, ...hello })); };
-      ws.onmessage = e => {
-        if (mine !== ws) return;
-        heard = Date.now();
-        const m = JSON.parse(e.data);
-        if (m.t === 'you') { token = m.token; memory.set(`token:${code}`, token); tries = 0; on.state('open'); }
-        if (m.t === 'no' && (m.full || m.moved)) return stop(m.text);
-        on.message(m);
-      };
-      ws.onclose = () => { if (mine === ws) again(); };
-    } catch (e) {
-      if (e.status === 404) return stop('This game has ended, or the code is wrong.');
-      again();
-    }
+  let ws = null, spare = null, where = [], tries = 0, over = false, timer = 0, warn = 0, known = false, token = memory.get(`token:${code}`);
+  const hostKey = memory.get(`host:${code}`), say = (s, m) => { if (s?.readyState === 1) s.send(JSON.stringify(m)); };
+  const heard = new WeakMap(), quiet = s => Date.now() - (heard.get(s) ?? 0);
+  const stop = text => { over = true; clearTimeout(timer); clearTimeout(warn); clearInterval(watch); ws?.close(); spare?.close(); if (text) on.state('ended', text); };
+  const dial = address => { const s = new WebSocket(address); heard.set(s, Date.now()); return s; };
+
+  /** Make this the first line. */
+  function use(socket) {
+    ws = socket;
+    known = false;
+    ws.onmessage = e => {
+      heard.set(socket, Date.now());
+      if (socket !== ws) return;
+      const m = JSON.parse(e.data);
+      if (m.t === 'you') { known = true; token = m.token; memory.set(`token:${code}`, token); tries = 0; clearTimeout(warn); warn = 0; on.state('open'); keepSpare(); }
+      if (m.t === 'no' && (m.full || m.moved)) return stop(m.text);
+      on.message(m);
+    };
+    ws.onclose = () => { if (socket === ws) next(); };
+    const greet = () => { heard.set(socket, Date.now()); say(socket, { t: 'hello', token, key: hostKey, at: on.at(), ...hello }); };
+    if (ws.readyState === 1) greet(); else ws.onopen = greet;
   }
-  function again() {
+  function keepSpare() {
+    if (over || spare || !where[1]) return;
+    const mine = spare = dial(where.find(a => a !== ws?.url) ?? where[1]);
+    mine.onopen = () => say(mine, { t: 'spare', token });
+    mine.onmessage = e => { heard.set(mine, Date.now()); const m = JSON.parse(e.data); if (m.t === 's') on.message(m); };
+    mine.onclose = () => dropSpare(mine);
+  }
+  function dropSpare(mine) { if (spare !== mine) return; spare = null; mine.onclose = null; mine.close(); setTimeout(keepSpare, 500); }
+  /** The first line is gone: the second takes its place, or else open a new one. */
+  function next() {
     if (over) return;
+    const old = ws;
     ws = null;
-    on.state('lost');
+    old?.close();
+    if (!warn) warn = setTimeout(() => on.state('lost'), 1500);                               // short breaks are nobody's business
+    if (spare?.readyState === 1 && quiet(spare) < 1000) { const s = spare; spare = null; return use(s); }
     clearTimeout(timer);
     timer = setTimeout(open, tries++ ? Math.min(4000, 200 * 2 ** tries) : 0);
   }
-  // A phone that changed network may not notice that the line is dead.
+  async function open() {
+    try {
+      // the first try after a cut goes straight back to the same address
+      if (!where.length || tries !== 1) { const { url, spare: second } = await api(`/api/find?code=${code}`); where = [url, second].filter(Boolean).map(u => new URL(u, location.href.replace(/^http/, 'ws')).href); }
+      if (!over && !ws) use(dial(where[0]));
+    } catch (e) {
+      if (e.status === 404) return stop('This game has ended, or the code is wrong.');
+      next();
+    }
+  }
+  // A dead line says nothing, not even goodbye. Both lines are asked for a sign of life twice a second.
+  let looked = Date.now();
   const watch = setInterval(() => {
-    if (ws?.readyState !== 1) return;
-    if (Date.now() - heard > 6000) { const old = ws; ws = null; old.close(); again(); } else ws.send('{"t":"ping"}');
-  }, 2000);
+    const slept = Date.now() - looked > 1800;                // a page in the background is woken rarely: ask first, judge later
+    looked = Date.now();
+    if (slept) { for (const s of [ws, spare]) if (s) heard.set(s, looked); }
+    if (spare?.readyState === 1 && quiet(spare) > 1500) dropSpare(spare);
+    if (ws && quiet(ws) > (ws.readyState !== 1 ? 5000 : !known ? 2000 : spare?.readyState === 1 && quiet(spare) < 1000 ? 1000 : 2000)) return next();
+    say(ws, { t: 'ping' });
+    say(spare, { t: 'ping' });
+  }, 500);
   addEventListener('online', () => { if (!over && !ws) { clearTimeout(timer); open(); } });
   open();
-  return { send(m) { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); }, stop };
+  return { send(m) { say(ws, m); if (m.t === 'i') say(spare, m); }, stop };
 }
