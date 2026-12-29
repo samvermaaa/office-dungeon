@@ -138,7 +138,7 @@ export function createRenderer(canvas, library) {
     /** Build everything that stands still. */
     setMap({ placements, field, mood, ground: paved }) {
       for (const m of world) { scene.remove(m); m.geometry.dispose(); }
-      const cells = new Map(), C = 9;                        // in blocks, so what is out of sight is not drawn
+      const cells = new Map(), C = 6;                        // in blocks, so what is out of sight is not drawn
       for (const p of placements) { const key = `${Math.floor(p.u / C)},${Math.floor(p.v / C)}`; if (!cells.has(key)) cells.set(key, []); cells.get(key).push(p); }
       world = [...cells.values()].map(list => { const m = mesh(geometry(bake(library, list))); m.frustumCulled = true; scene.add(m); return m; });
       for (let y = 0, i = 0; y < FIELD; y++) for (let x = 0; x < FIELD; x++) {

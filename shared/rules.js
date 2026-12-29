@@ -10,13 +10,13 @@ export const FINAL = 3;                                      // this many or few
 export const PLAYER = {
   speed: 6.2, away: 1.35,                                    // walking up or down the screen is sped up, because the ground is seen at an angle
   r: .42,                                                    // how much room a body needs
-  hit: .72,                                                  // how close a shot has to pass
-  hearts: 4,
+  hit: .64,                                                  // how close a shot has to pass
+  hearts: 6,
 };
 export const SHOT = { r: .16, from: .3 };
 /** What you can shoot with. Everybody starts with the spark and never runs out of it; the others lie around the map. */
 export const WANDS = {
-  spark:  { speed: 15, range: 12.5, wait: .36, damage: 1, fan: [0] },
+  spark:  { speed: 15, range: 12, wait: .42, damage: 1, fan: [0] },
   triple: { speed: 15, range: 8.5, wait: .6, damage: 1, fan: [-.2, 0, .2], ammo: 8 },
   long:   { speed: 27, range: 21, wait: .95, damage: 2, fan: [0], ammo: 5 },
   blast:  { speed: 11, range: 11, wait: 1, damage: 2, fan: [0], ammo: 4, splash: 2.3 },

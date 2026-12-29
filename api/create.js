@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { health, MOST, nameOf, PORT, reply, Sandbox, TAG } from './_sandbox.js';
 
-const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ', MINUTES = 45;        // 45 minutes is the longest the free plan allows
+const LETTERS = 'BCDFGHJKLMNPQRSTVWX', MINUTES = 45;        // 45 minutes is the longest the free plan allows
 
 /** How many events are running. Machines whose game has closed are stopped here, so they do not take up a place. */
 async function running() {

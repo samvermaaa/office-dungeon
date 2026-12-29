@@ -17,13 +17,13 @@ test('nobody moves or shoots during the countdown', () => {
   assert.deepEqual([m.all.get(1).u, m.all.get(1).v, m.shots.length], [u, v, 0]);
 });
 
-test('four hits and you are out; shots never hurt your own team', () => {
+test('out when all hearts are gone; shots never hurt your own team', () => {
   const m = open({ kind: 'teams', players: teams(2, 2) });
   place(m, 1, -3, -2); place(m, 3, 2, -2); place(m, 2, 0, -2);
   shoot(m, 1, 3);
-  assert.equal(m.all.get(2).hearts, 4, 'a friend in the way is not hurt');
-  assert.equal(m.all.get(3).hearts, 3, 'and the shot goes on');
-  for (let i = 0; i < 3; i++) shoot(m, 1, 3);
+  assert.equal(m.all.get(2).hearts, PLAYER.hearts, 'a friend in the way is not hurt');
+  assert.equal(m.all.get(3).hearts, PLAYER.hearts - 1, 'and the shot goes on');
+  for (let i = 1; i < PLAYER.hearts; i++) shoot(m, 1, 3);
   assert.ok(m.all.get(3).out);
   assert.equal(m.all.get(1).knockouts, 1);
 });
@@ -58,7 +58,7 @@ test('nonsense from a phone is ignored', () => {
 test('Most Knockouts: back after three seconds, unharmed for a moment', () => {
   const m = open({ kind: 'knockouts', players: [{ id: 1 }, { id: 2 }] });
   place(m, 1, -3, -2); place(m, 2, 0, -2);
-  for (let i = 0; i < 4; i++) shoot(m, 1, 2);
+  for (let i = 0; i < PLAYER.hearts; i++) shoot(m, 1, 2);
   const p = m.all.get(2);
   assert.ok(p.back > 0 && !p.out);
   assert.equal(m.all.get(1).knockouts, 1);
@@ -90,7 +90,7 @@ test('a match where nobody does anything still ends', () => {
 
 test('a smaller team gets tougher players', () => {
   const m = createMatch({ kind: 'teams', map: 'lair', players: teams(3, 2) });
-  assert.deepEqual([...m.all.values()].map(p => p.most), [4, 4, 4, 6, 6]);
+  assert.deepEqual([...m.all.values()].map(p => p.most), [6, 6, 6, 9, 9]);
 });
 
 test('a picked-up weapon is used up, then the spark is back', () => {
@@ -108,7 +108,7 @@ test('a blast also hurts opponents standing close, but not the one who fired it'
   place(m, 1, -2, -2); place(m, 2, 1, -2); place(m, 3, 1, -.6);
   Object.assign(m.all.get(1), { wand: 'blast', ammo: 1 });
   shoot(m, 1, 2);
-  assert.deepEqual([1, 2, 3].map(id => m.all.get(id).hearts), [4, 2, 3]);
+  assert.deepEqual([1, 2, 3].map(id => m.all.get(id).hearts), [6, 4, 5]);
 });
 
 test('weapons appear in the middle or on both sides at once', () => {

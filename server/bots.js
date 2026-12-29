@@ -25,7 +25,7 @@ function way(map, a, b) {
 }
 
 /** `skill` from 0 to 1 decides how well it aims. */
-export function createBot(id, rnd, skill = .35 + rnd() * .35) {
+export function createBot(id, rnd, skill = .15 + rnd() * .45) {
   let seq = 0, think = 0, x = 0, y = 0, aim = 0, fire = false, side = 1, stuck = 0, last = [0, 0];
   return {
     id,
@@ -33,7 +33,7 @@ export function createBot(id, rnd, skill = .35 + rnd() * .35) {
       const me = match.all.get(id);
       if (!me || me.out || me.back || match.tick < 0) return;
       if (--think <= 0) {
-        think = 5 + Math.floor(rnd() * 6);
+        think = 7 + Math.floor(rnd() * 8);
         const foes = [...match.all.values()].filter(p => p !== me && !p.out && !p.back && p.team !== me.team);
         const { range } = WANDS[me.wand], near = nearest(match.map, me, foes, range), goal = near ?? foes.sort((a, b) => Math.hypot(a.u - me.u, a.v - me.v) - Math.hypot(b.u - me.u, b.v - me.v))[0];
         const moved = Math.hypot(me.u - last[0], me.v - last[1]);
@@ -49,8 +49,8 @@ export function createBot(id, rnd, skill = .35 + rnd() * .35) {
         else if (near) {
           const du = near.u - me.u, dv = near.v - me.v, far = Math.hypot(du, dv), closer = far > 7.5 ? .8 : far < 4 ? -.7 : 0;
           x = (du * closer - dv * side * .8) / far; y = (dv * closer + du * side * .8) / far;
-          fire = rnd() < .45 + skill * .5;
-          aim = Math.atan2(dv, du) + (rnd() - .5) * (1.05 - skill) * .8;
+          fire = rnd() < .22 + skill * .55;
+          aim = Math.atan2(dv, du) + (rnd() - .5) * (1.15 - skill) * 1.05;
         } else if (goal) to = way(match.map, me, goal);
         if (to) { const du = to[0] - me.u, dv = to[1] - me.v, far = Math.hypot(du, dv) || 1; x = du / far; y = dv / far; aim = Math.atan2(dv, du); }
       }

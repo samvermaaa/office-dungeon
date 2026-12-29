@@ -6,9 +6,9 @@ import { hash, random } from '../shared/seed.js';
 import { GROUP } from './pieces.js';
 
 const LOOK = {
-  forest: { hedge: ['bush_l_a', 'bush_l_b', 'bush_m_a'], tall: ['tree_mid_a', 'tree_mid_b'], back: ['tree_far_a', 'tree_far_b', 'tree_mid_a'], small: ['tuft_a', 'tuft_b', 'tuft_c', 'tuft_d'], extra: ['fern_a', 'fern_b', 'flower_a', 'flower_b', 'flower_c', 'mushrooms'], many: 460 },
-  lair: { hedge: ['rock_l_a', 'rock_l_b', 'bush_l_a', 'crystal_b'], tall: ['crystal_a', 'rock_l_a', 'tree_mid_b'], back: ['tree_far_a', 'tree_far_b'], small: ['tuft_c', 'tuft_d'], extra: ['rock_s_b', 'fern_a', 'fallen_leaves'], many: 190 },
-  ice: { hedge: ['snow_heap_a', 'rock_l_a', 'ice_spike_b', 'snow_heap_a'], tall: ['pine_snow', 'pine_snow', 'ice_spike_a'], back: ['ice_cliff'], small: ['snow_heap_a'], extra: ['rock_s_b'], many: 46 },
+  forest: { hedge: ['bush_l_a', 'bush_l_b', 'bush_m_a'], tall: ['tree_mid_a', 'tree_mid_b'], thin: ['bush_l_a', 'bush_l_b'], back: ['tree_far_a', 'tree_far_b'], small: ['tuft_a', 'tuft_b', 'tuft_c', 'tuft_d'], extra: ['fern_a', 'fern_b', 'flower_a', 'flower_b', 'flower_c', 'mushrooms'], many: 460 },
+  lair: { hedge: ['rock_l_a', 'rock_l_b', 'bush_l_a', 'crystal_b'], tall: ['crystal_a', 'rock_l_a', 'tree_mid_b'], thin: ['bush_l_a', 'rock_l_b'], back: ['tree_far_a', 'tree_far_b'], small: ['tuft_c', 'tuft_d'], extra: ['rock_s_b', 'fern_a', 'fallen_leaves'], many: 190 },
+  ice: { hedge: ['snow_heap_a', 'rock_l_a', 'ice_spike_b', 'snow_heap_a'], tall: ['pine_snow', 'pine_snow', 'ice_spike_a'], thin: ['pine_snow', 'ice_spike_a', 'snow_heap_a'], back: ['ice_cliff'], small: ['snow_heap_a'], extra: ['rock_s_b'], many: 46 },
   castle: { hedge: [], tall: [], back: ['castle_back'], small: [], extra: [], many: 0 },
 };
 
@@ -26,9 +26,9 @@ export function dressMap(id) {
     // a hedge right behind the edge shows where the arena ends
     for (let u = -U - 2; u <= U + 2; u += 1.7) { put(any(look.hedge), u + span(-.3, .3), V + 1.7 + span(0, .5), { swap: leaf(gold ? .6 : .05), scale: span(.75, 1.05) }); put(any(look.hedge), u + span(-.3, .3), -V - 1.9 - span(0, .5), { swap: leaf(gold ? .6 : .05), scale: span(.6, .85), shade: -.12 }); }
     for (let v = -V; v <= V; v += 1.8) for (const s of [-1, 1]) put(any(look.hedge), s * (U + 1.8 + span(0, .5)), v + span(-.3, .3), { swap: leaf(gold ? .6 : .05), scale: span(.75, 1.05) });
-    for (let u = -U - 8; u <= U + 8; u += 4.1) { put(any(look.tall), u + span(-1, 1), V + 4.4 + span(-.4, 1), { swap: leaf(gold ? .8 : .1) }); put(any(look.back), u + span(-1, 1) + 2, V + 8 + span(-.6, 1.4), { shade: -.05 }); }
-    for (let v = -V - 3; v <= V + 3; v += 4.4) for (const s of [-1, 1]) for (const d of [4.6, 8.6]) put(any(look.tall), s * (U + d + span(-.6, .8)), v + span(-1, 1), { swap: leaf(gold ? .8 : .1) });
-    for (let i = 0; i < 60; i++) put(any(look.hedge), span(-U - 9, U + 9), -V - span(3.4, 8), { shade: -.22, swap: leaf(gold ? .5 : 0) });
+    for (let u = -U - 16, i = 0; u <= U + 16; u += 4.1) { put(any(i++ % 2 ? look.tall : look.back), u + span(-1, 1), V + 4.4 + span(-.4, 1), { swap: leaf(gold ? .8 : .1) }); put(any(look.back), u + span(-1, 1) + 2, V + 8 + span(-.6, 1.4), { shade: -.05 }); }
+    for (let v = -V - 3; v <= V + 3; v += 4.4) for (const s of [-1, 1]) for (const d of [4.6, 8.6, 12.6, 16.6]) put(any(d < 5 ? look.tall : look.thin), s * (U + d + span(-.6, .8)), v + span(-1, 1), { swap: leaf(gold ? .8 : .1) });
+    for (let i = 0; i < 90; i++) put(any(look.hedge), span(-U - 16, U + 16), -V - span(3.4, 8), { shade: -.22, swap: leaf(gold ? .5 : 0) });
   }
 
   // small things grow where nobody treads

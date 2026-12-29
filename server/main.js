@@ -13,7 +13,7 @@ import { createHub } from './hub.js';
 
 const PORT = Number(process.env.PORT) || 3000, DIST = join(import.meta.dirname ?? '.', '..', 'dist'), ONE = process.env.EVENT_CODE;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.bin': 'application/octet-stream', '.gz': 'application/octet-stream', '.webmanifest': 'application/manifest+json' };
-const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';                      // no vowels, so a code never spells a word
+const LETTERS = 'BCDFGHJKLMNPQRSTVWX';                      // no vowels, so a code never spells a word, and no Z, which looks like a 2 in this font
 const newCode = () => Array.from({ length: 4 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
 
 const hubs = new Map(), open = (code, hostKey) => { const h = createHub({ code, hostKey }); hubs.set(code, h); return h; };
