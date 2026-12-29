@@ -78,7 +78,7 @@ export function connect(code, hello, on) {
     looked = Date.now();
     if (slept) { for (const s of [ws, spare]) if (s) heard.set(s, looked); }
     if (spare?.readyState === 1 && quiet(spare) > 1500) dropSpare(spare);
-    if (ws && quiet(ws) > (ws.readyState !== 1 ? 5000 : !known ? 2000 : spare?.readyState === 1 && quiet(spare) < 1000 ? 1000 : 2000)) return next();
+    if (ws && quiet(ws) > (ws.readyState !== 1 ? 5000 : !known ? 2000 : spare?.readyState === 1 && quiet(spare) < 1000 ? 1000 : 1300)) return next();
     say(ws, { t: 'ping' });
     say(spare, { t: 'ping' });
   }, 500);
