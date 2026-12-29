@@ -9,13 +9,13 @@ const [base = 'http://localhost:3000', many = '60', mode = 'standing'] = process
 const wait = ms => new Promise(r => setTimeout(r, ms)), post = async p => (await fetch(base + p, { method: 'POST' })).json();
 const pct = (list, p) => { const s = [...list].sort((a, b) => a - b); return s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(s.length * p))]) : null; };
 
-let code = process.env.CODE, hostKey = process.env.HOST_KEY, address = process.env.ADDRESS;      // set these to join an event that is already open
+let code = process.env.CODE, hostKey = process.env.HOST_KEY, address = process.env.ADDRESS, second = process.env.SECOND;      // set these to join an event that is already open
 if (!address) {
   const made = await post('/api/create');
   if (made.error) throw new Error(made.error);
   ({ code, hostKey } = made);
-  const { url } = await (await fetch(`${base}/api/find?code=${code}`)).json();
-  address = new URL(url, base.replace(/^http/, 'ws')).href;
+  const { url, spare } = await (await fetch(`${base}/api/find?code=${code}`)).json();
+  [address, second] = [url, spare].map(u => u && new URL(u, base.replace(/^http/, 'ws')).href);
 }
 const rtt = [], gaps = [], problems = [], phones = [];
 const closed = {}, story = [], tell = text => { const t = Math.round(performance.now() / 1000); if (story.at(-1)?.[1] === text) story.at(-1)[2]++; else story.push([t, text, 1]); };
@@ -33,7 +33,7 @@ function phone(i) {
     ws.on('message', data => {
       bytes += data.length;
       const m = JSON.parse(data);
-      if (m.t === 'you') { if (p.id !== null) { if (p.id === m.id) back++; else lostPlayer++; } p.id = m.id; p.token = m.token; } else if (m.t === 'event') {
+      if (m.t === 'you') { p.also(m.token); if (p.id !== null) { if (p.id === m.id) back++; else lostPlayer++; } p.id = m.id; p.token = m.token; } else if (m.t === 'event') {
         p.event = m;
         if (i === 0) { const now = `${m.phase} ${m.fields.map(f => `${f.state}${f.ids.length}`).join(' ')}`; if (now !== p.last) { p.last = now; tell(now); } }
         if (m.phase === 'play') stages.add(`${m.stage}:${m.fields.length}`);
@@ -49,7 +49,16 @@ function phone(i) {
     const team = id => p.match.who.find(w => w.id === id)?.team, foe = p.places.filter(q => q[0] !== p.id && !(q[5] & 3) && team(q[0]) !== team(p.id)).sort((a, b) => Math.hypot(a[1] - me[1], a[2] - me[2]) - Math.hypot(b[1] - me[1], b[2] - me[2]))[0];
     const a = foe ? Math.atan2(foe[2] - me[2], foe[1] - me[1]) + Math.sin(performance.now() / 700 + i) * .25 : openAngle(me[3]), walk = a + Math.sin(performance.now() / 1300 + i * 2) * 1.3;
     p.steps.push([++p.seq, Math.round(Math.cos(walk) * 100), Math.round(Math.sin(walk) * 100), packAngle(a), foe ? 1 : 0]);
-    if (p.steps.length > 1) p.ws.send(JSON.stringify({ t: 'i', s: p.steps.splice(0) }));
+    if (p.steps.length > 1) { const text = JSON.stringify({ t: 'i', s: p.steps.splice(0) }); p.ws.send(text); if (p.spare?.readyState === 1) p.spare.send(text); }
+  };
+  /** The second line of a phone: the same steps, the same picture. */
+  p.also = token => {
+    if (!second || p.spare) return;
+    const s = p.spare = new WebSocket(second);
+    s.on('open', () => s.send(JSON.stringify({ t: 'spare', token })));
+    s.on('message', data => { bytes += data.length; });
+    s.on('error', e => problems.push(e.message));
+    s.on('close', () => { p.spare = null; if (!over.done) p.also(token); });
   };
   setInterval(() => { p.ws.stuck = p.ws.bufferedAmount + (p.ws._socket?.writableLength ?? 0); }, 500);
   phones.push(p);

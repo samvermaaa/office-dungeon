@@ -20,7 +20,7 @@ export async function api(path, options) {
  * Everything else (who is here, a new round) goes over the first line. When that one is quiet, the second takes its place.
  */
 export function connect(code, hello, on) {
-  let ws = null, spare = null, where = [], tries = 0, over = false, timer = 0, warn = 0, known = false, token = memory.get(`token:${code}`);
+  let ws = null, spare = null, where = [], tries = 0, over = false, timer = 0, warn = 0, known = false, picture = 0, token = memory.get(`token:${code}`);
   const hostKey = memory.get(`host:${code}`), say = (s, m) => { if (s?.readyState === 1) s.send(JSON.stringify(m)); };
   const heard = new WeakMap(), quiet = s => Date.now() - (heard.get(s) ?? 0);
   const stop = text => { over = true; clearTimeout(timer); clearTimeout(warn); clearInterval(watch); ws?.close(); spare?.close(); if (text) on.state('ended', text); };
@@ -34,6 +34,7 @@ export function connect(code, hello, on) {
       heard.set(socket, Date.now());
       if (socket !== ws) return;
       const m = JSON.parse(e.data);
+      if (m.t === 's') picture = Date.now();
       if (m.t === 'you') { known = true; token = m.token; memory.set(`token:${code}`, token); tries = 0; clearTimeout(warn); warn = 0; on.state('open'); keepSpare(); }
       if (m.t === 'no' && (m.full || m.moved)) return stop(m.text);
       on.message(m);
@@ -46,7 +47,7 @@ export function connect(code, hello, on) {
     if (over || spare || !where[1]) return;
     const mine = spare = dial(where.find(a => a !== ws?.url) ?? where[1]);
     mine.onopen = () => say(mine, { t: 'spare', token });
-    mine.onmessage = e => { heard.set(mine, Date.now()); const m = JSON.parse(e.data); if (m.t === 's') on.message(m); };
+    mine.onmessage = e => { heard.set(mine, Date.now()); const m = JSON.parse(e.data); if (m.t === 's') { picture = Date.now(); on.message(m); } };
     mine.onclose = () => dropSpare(mine);
   }
   function dropSpare(mine) { if (spare !== mine) return; spare = null; mine.onclose = null; mine.close(); setTimeout(keepSpare, 500); }
@@ -57,7 +58,7 @@ export function connect(code, hello, on) {
     ws = null;
     old?.close();
     if (!warn) warn = setTimeout(() => on.state('lost'), 1500);                               // short breaks are nobody's business
-    if (spare?.readyState === 1 && quiet(spare) < 1000) { const s = spare; spare = null; return use(s); }
+    if (spare?.readyState === 1 && quiet(spare) < 700) { const s = spare; spare = null; return use(s); }
     clearTimeout(timer);
     timer = setTimeout(open, tries++ ? Math.min(4000, 200 * 2 ** tries) : 0);
   }
@@ -72,16 +73,18 @@ export function connect(code, hello, on) {
     }
   }
   // A dead line says nothing, not even goodbye. Both lines are asked for a sign of life twice a second.
-  let looked = Date.now();
+  let looked = Date.now(), beat = 0;
   const watch = setInterval(() => {
     const slept = Date.now() - looked > 1800;                // a page in the background is woken rarely: ask first, judge later
     looked = Date.now();
     if (slept) { for (const s of [ws, spare]) if (s) heard.set(s, looked); }
-    if (spare?.readyState === 1 && quiet(spare) > 1500) dropSpare(spare);
-    if (ws && quiet(ws) > (ws.readyState !== 1 ? 5000 : !known ? 2000 : spare?.readyState === 1 && quiet(spare) < 1000 ? 1000 : 1300)) return next();
+    const match = Date.now() - picture < 3000;               // pictures come 15 times a second, so in a match silence is noticed sooner
+    if (spare?.readyState === 1 && quiet(spare) > (match ? 1100 : 2500)) dropSpare(spare);
+    if (ws && quiet(ws) > (ws.readyState !== 1 ? 5000 : known && match ? 900 : 2500)) return next();
+    if (++beat % 2) return;
     say(ws, { t: 'ping' });
     say(spare, { t: 'ping' });
-  }, 500);
+  }, 250);
   addEventListener('online', () => { if (!over && !ws) { clearTimeout(timer); open(); } });
   open();
   return { send(m) { say(ws, m); if (m.t === 'i') say(spare, m); }, stop };
