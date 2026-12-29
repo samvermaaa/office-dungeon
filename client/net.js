@@ -16,14 +16,15 @@ export async function api(path, options) {
 
 /** on: { message(m), state('open' | 'lost' | 'ended', text) } */
 export function connect(code, hello, on) {
-  let ws = null, tries = 0, over = false, timer = 0, heard = 0, token = memory.get(`token:${code}`);
+  let ws = null, tries = 0, over = false, timer = 0, heard = 0, address = null, token = memory.get(`token:${code}`);
   const hostKey = memory.get(`host:${code}`);
   const stop = text => { over = true; clearTimeout(timer); clearInterval(watch); ws?.close(); if (text) on.state('ended', text); };
   async function open() {
     try {
-      const { url } = await api(`/api/find?code=${code}`);
+      // the first try after a cut goes straight back to the same address, so a short break costs very little
+      if (!address || tries !== 1) address = new URL((await api(`/api/find?code=${code}`)).url, location.href.replace(/^http/, 'ws'));
       if (over) return;
-      ws = new WebSocket(new URL(url, location.href.replace(/^http/, 'ws')));
+      ws = new WebSocket(address);
       const mine = ws;
       ws.onopen = () => { heard = Date.now(); ws.send(JSON.stringify({ t: 'hello', token, key: hostKey, ...hello })); };
       ws.onmessage = e => {
@@ -45,7 +46,7 @@ export function connect(code, hello, on) {
     ws = null;
     on.state('lost');
     clearTimeout(timer);
-    timer = setTimeout(open, Math.min(4000, 400 * 2 ** tries++));
+    timer = setTimeout(open, tries++ ? Math.min(4000, 200 * 2 ** tries) : 0);
   }
   // A phone that changed network may not notice that the line is dead.
   const watch = setInterval(() => {

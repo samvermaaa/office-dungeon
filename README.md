@@ -2,7 +2,7 @@
 
 A magic shooter for the whole office. Everyone joins from their own phone, in the browser. Nothing to install.
 
-**Play it:** _link goes here_
+**Play it:** https://office-dungeon-ebon.vercel.app
 
 ## How it works
 
@@ -68,11 +68,10 @@ To rebuild the art: `blender --background --factory-startup --python art/pieces.
 | My laptop on my home internet | Most Knockouts | 6.4 min | 216 | 0 | 107 ms |
 
 - The server used about 8% of one processor core or less in these runs. A new game took 5 to 6 seconds to open.
-- 30 simulated phones on my home internet played a whole tournament with no lines cut.
+- On the live link: 24 simulated phones played a whole tournament from my home internet. Lines were cut 18 times, everyone came back as the same player, and one winner was found.
 - By hand in a desktop browser at phone size, against computer players.
-- After the Vercel runs I made one small change, so that a page in the background stays connected. I checked that one only on my own laptop.
 
-**Known problem:** with 60 phones on my one home connection, many lines went quiet at the same moments and were cut. Every phone reconnected by itself and each event still ended with one winner, but players would notice it. It did not happen inside Vercel, so I think it is my connection, but I have not proved that. A big office should try it on its own Wi-Fi first, or let some people use mobile data.
+**Known problem:** from my home network, lines to Vercel are cut every one to five minutes, even with only 6 connections. In a 7-minute comparison, lines to Google and Cloudflare were never cut, but lines to Vercel were, including plain web page requests. Between two machines inside Vercel there were no cuts. So the cause is at Vercel's entrance or on the way to it, and I do not know which. After my heavy tests Vercel also showed its automatic browser check to my network, so its protection against floods may be part of it. The game deals with it by going straight back to the same address: about half a second on the live link, as the same player. An office that sees this often should run the game on its own always-on server.
 
 **Not tested yet:** real phones, a real crowd, and mobile networks.
 
