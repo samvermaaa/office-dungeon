@@ -70,6 +70,7 @@ To rebuild the art: `blender --background --factory-startup --python art/pieces.
 - The server used about 8% of one processor core or less in these runs. A new game took 5 to 6 seconds to open.
 - 30 simulated phones on my home internet played a whole tournament with no lines cut.
 - By hand in a desktop browser at phone size, against computer players.
+- After the Vercel runs I made one small change, so that a page in the background stays connected. I checked that one only on my own laptop.
 
 **Known problem:** with 60 phones on my one home connection, many lines went quiet at the same moments and were cut. Every phone reconnected by itself and each event still ended with one winner, but players would notice it. It did not happen inside Vercel, so I think it is my connection, but I have not proved that. A big office should try it on its own Wi-Fi first, or let some people use mobile data.
 

@@ -8,7 +8,7 @@ import { packAngle, TICKS } from '../shared/rules.js';
 import { createEvent } from './event.js';
 
 const EVERY = 2;                                             // send where everybody is every second step, 15 times a second
-const SILENT = 10;                                           // seconds without a word before a phone counts as gone. A phone says something every 2 seconds.
+const SILENT = 10;                                           // seconds without a word before a phone counts as gone
 const RATE = 60;                                             // messages a second from one phone before the rest are dropped
 const r2 = n => Math.round(n * 100) / 100;
 
@@ -71,6 +71,7 @@ export function createHub({ code, hostKey }) {
         try { m = JSON.parse(data); } catch { return; }
         if (m && typeof m === 'object') hear(line, m);
       });
+      ws.on('pong', () => { line.last = beats; });           // browsers answer a ping even when the page is in the background
       ws.on('error', () => {});
       ws.on('close', () => { lines.delete(line); if (line.id !== null && ![...lines].some(l => l.id === line.id)) event.leave(line.id); });
       setTimeout(() => { if (line.id === null) ws.close(); }, 10_000).unref();
@@ -80,7 +81,7 @@ export function createHub({ code, hostKey }) {
       event.tick();
       if (beats % TICKS === 0) { idle = lines.size ? 0 : idle + 1; for (const l of lines) l.heard = 0; }
       // Is everybody still there? A phone that lost its signal does not say goodbye.
-      if (beats % TICKS === 0) for (const l of lines) if (beats - l.last > SILENT * TICKS) { silent++; l.ws.terminate(); }
+      if (beats % (TICKS * 3) === 0) for (const l of lines) if (beats - l.last > SILENT * TICKS) { silent++; l.ws.terminate(); } else l.ws.ping();
       if (event.version !== sent) {
         sent = event.version;
         const text = JSON.stringify({ t: 'event', ...event.view() });
