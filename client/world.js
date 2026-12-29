@@ -1,7 +1,7 @@
 // The match as this phone sees it.
 // Your own steps are shown at once and corrected when the server answers. Everybody else is shown a moment late, so they move smoothly.
 import { openMap } from '../shared/maps.js';
-import { flight, nearest, walk } from '../shared/move.js';
+import { flight, nearest, touches, walk } from '../shared/move.js';
 import { openAngle, packAngle, PLAYER, RING, SHOT, STEP, TICKS, TIME, WANDS } from '../shared/rules.js';
 import { makeActor, poseGift, posePlayer } from './actors.js';
 import { faceTo, turnBetween } from './aim.js';
@@ -161,6 +161,7 @@ export function createWorld(view, sound) {
     m.aim = aim;
     m.aiming = sure || !!input.at;
     const s = [++m.seq, Math.round(x * 100), Math.round(y * 100), packAngle(aim), fire && m.tick >= 0 ? 1 : 0];
+    if (s[4]) s.push(Math.round(m.clock));                   // which moment my screen shows, so the server can judge the shot by what I see
     m.steps.push(s);
     if (m.steps.length > 45) m.steps.shift();
     m.prev = { ...m.body };
@@ -220,9 +221,10 @@ export function createWorld(view, sound) {
     }
     for (const s of m.shots) {
       const go = Math.min(WANDS[s.kind].speed * dt, s.end - s.gone);
-      s.u += s.du * go; s.v += s.dv * go; s.gone += go;
       // my own shot is ahead of the server: let it stop where I see it hit
-      if (s.id === m.me && !s.spent) for (const o of foes()) if (Math.hypot(o.u - s.u, o.v - s.v) < PLAYER.hit) { s.spent = true; burst(s.kind, s.u, s.v, s.ramp); break; }
+      const hit = s.id === m.me && !s.spent ? foes().map(o => touches(o, s, go)).filter(a => a !== null) : [], far = hit.length ? Math.min(...hit) : go;
+      s.u += s.du * far; s.v += s.dv * far; s.gone += far;
+      if (hit.length) { s.spent = true; burst(s.kind, s.u, s.v, s.ramp); }
       if (s.gone >= s.end - .001 && !s.spent) { s.spent = true; burst(s.kind, s.u, s.v, s.ramp); }
       if (s.spent) s.old = (s.old ?? 0) + dt;
     }

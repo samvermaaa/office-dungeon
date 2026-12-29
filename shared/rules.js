@@ -10,7 +10,7 @@ export const FINAL = 3;                                      // this many or few
 export const PLAYER = {
   speed: 6.2, away: 1.35,                                    // walking up or down the screen is sped up, because the ground is seen at an angle
   r: .42,                                                    // how much room a body needs
-  hit: .64,                                                  // how close a shot has to pass
+  hit: { side: .8, below: .8, above: 1.3 },                  // how close a shot has to pass: as wide as the ring around the feet, and more behind, because the body stands up
   hearts: 6,
 };
 export const SHOT = { r: .16, from: .3 };

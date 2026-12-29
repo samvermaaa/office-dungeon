@@ -1,9 +1,10 @@
 // One match in one arena. It knows nothing about phones or tournaments: inputs go in, events come out.
 import { openMap } from '../shared/maps.js';
-import { flight, walk } from '../shared/move.js';
+import { flight, touches, walk } from '../shared/move.js';
 import { BACK, GIFTS, HEAL, openAngle, packAngle, PLAYER, RING, SHOT, STEP, TICKS, TIME, WANDS } from '../shared/rules.js';
 import { random } from '../shared/seed.js';
 
+const PAST = 15;                                             // how many steps ago a shooter may have seen the others, at most: half a second
 const QUEUE = 12, SPARE = 10;                                // steps a phone may fall behind, and then make up for
 
 /**
@@ -15,8 +16,8 @@ export function createMatch({ kind, map: mapId, players, seed = 1 }) {
   const size = [0, 1].map(t => players.filter(p => p.team === t).length), big = Math.max(...size);
   const heartsFor = p => (kind === 'teams' ? Math.max(PLAYER.hearts, Math.round(PLAYER.hearts * big / size[p.team])) : PLAYER.hearts);        // a smaller team gets tougher players
   const all = new Map(players.map((p, i) => [p.id, {
-    id: p.id, team: kind === 'teams' ? p.team : i, u: 0, v: 0, aim: 0, most: heartsFor(p), hearts: heartsFor(p), out: false, wait: 0, safe: 0, back: 0, calm: 0, burn: 0,
-    knockouts: 0, falls: 0, damage: 0, fellAt: null, seq: 0, queue: [], spare: SPARE, away: false, wand: 'spark', ammo: 0,
+    id: p.id, team: kind === 'teams' ? p.team : i, u: 0, v: 0, aim: 0, most: heartsFor(p), hearts: heartsFor(p), out: false, wait: 0, hold: 0, safe: 0, back: 0, calm: 0, burn: 0,
+    knockouts: 0, falls: 0, damage: 0, fellAt: null, seq: 0, queue: [], past: [], spare: SPARE, away: false, wand: 'spark', ammo: 0,
   }]));
   const shots = [], gifts = [], events = [];
   let tick = -TIME.count * TICKS, nextShot = 1, nextGift = 1, result = null;
@@ -82,18 +83,23 @@ export function createMatch({ kind, map: mapId, players, seed = 1 }) {
 
   const ringNow = () => (forever ? RING : RING * (1 - Math.min(1, Math.max(0, (tick * STEP - TIME.ring) / TIME.shut))));
 
-  function act(p, [seq, x, y, aim, fire]) {
+  /** Where somebody was `late` steps ago. A phone shows the others a little late, so a shot is judged by what its shooter saw. */
+  const seenAt = (p, late) => (late ? p.past[Math.max(0, p.past.length - 1 - late)] ?? p : p);
+  function act(p, [seq, x, y, aim, fire, seen]) {
     p.seq = seq;
     if (p.out || p.back || tick < 0) return;
     walk(map, p, x / 100, y / 100);
     p.aim = openAngle(aim);
-    if (!fire || p.wait > 0) return;
+    if (fire && Math.min(p.wait, p.hold) <= 0) shoot(p, seq, Math.max(0, Math.min(PAST, tick - (seen ?? tick))));
+    p.hold = Math.max(0, p.hold - STEP);
+  }
+  function shoot(p, seq, late) {
     const kind = p.wand, wand = WANDS[kind];
-    p.wait = wand.wait;
+    p.wait = p.hold = wand.wait;                             // counted in time and in the player's own steps, as the phone does: messages may arrive in bunches
     p.safe = 0;                                              // whoever shoots gives up being unharmed
     for (const turn of wand.fan) {
       const a = p.aim + turn, du = Math.cos(a), dv = Math.sin(a), u = p.u + du * SHOT.from, v = p.v + dv * SHOT.from;
-      const s = { n: nextShot++, kind, by: p, u, v, du, dv, gone: 0, end: flight(map, u, v, du, dv, wand.range) };
+      const s = { n: nextShot++, kind, by: p, late, u, v, du, dv, gone: 0, end: flight(map, u, v, du, dv, wand.range) };
       shots.push(s);
       events.push({ e: 'shot', n: s.n, k: kind, id: p.id, seq, u, v, aim: packAngle(a), end: s.end });
     }
@@ -126,8 +132,8 @@ export function createMatch({ kind, map: mapId, players, seed = 1 }) {
       const p = all.get(id);
       if (!p) return;
       for (const s of steps) {
-        if (!Array.isArray(s) || s.length !== 5 || !s.every(Number.isFinite) || s[0] <= (p.queue.at(-1)?.[0] ?? p.seq)) continue;
-        p.queue.push([Math.floor(s[0]), Math.max(-100, Math.min(100, s[1])), Math.max(-100, Math.min(100, s[2])), s[3], !!s[4]]);
+        if (!Array.isArray(s) || (s.length !== 5 && s.length !== 6) || !s.every(Number.isFinite) || s[0] <= (p.queue.at(-1)?.[0] ?? p.seq)) continue;
+        p.queue.push([Math.floor(s[0]), Math.max(-100, Math.min(100, s[1])), Math.max(-100, Math.min(100, s[2])), s[3], !!s[4], s[5]]);
       }
       if (p.queue.length > QUEUE) p.queue.splice(0, p.queue.length - QUEUE);
     },
@@ -161,19 +167,20 @@ export function createMatch({ kind, map: mapId, players, seed = 1 }) {
         p.calm += STEP;
         if (p.back && !(p.away && p.back <= STEP)) {
           p.back = Math.max(0, p.back - STEP);
-          if (!p.back) { put(p, apart(free().filter(o => o !== p))); p.hearts = p.most; p.safe = BACK.safe; p.calm = 0; events.push({ e: 'back', id: p.id, u: p.u, v: p.v }); }
+          if (!p.back) { put(p, apart(free().filter(o => o !== p))); p.hearts = p.most; p.safe = BACK.safe; p.calm = 0; p.wait = p.hold = 0; events.push({ e: 'back', id: p.id, u: p.u, v: p.v }); }
         }
         if (forever && !p.back && p.hearts < p.most && p.calm > HEAL.after) { p.calm -= HEAL.every; p.hearts++; events.push({ e: 'heal', id: p.id, hearts: p.hearts }); }
       }
       if (!live) return;
+      for (const p of all.values()) { p.past.push({ u: p.u, v: p.v }); if (p.past.length > PAST + 1) p.past.shift(); }
       // shots, in the order they were fired
       for (let i = 0; i < shots.length; i++) {
         const s = shots[i], { speed, damage, splash } = WANDS[s.kind]; let go = Math.min(speed * STEP, s.end - s.gone);
         let hit = null, first = Infinity;
         for (const p of all.values()) {
           if (p.out || p.back || !foes(p, s.by)) continue;
-          const along = Math.max(0, Math.min(go, (p.u - s.u) * s.du + (p.v - s.v) * s.dv));
-          if (Math.hypot(p.u - s.u - s.du * along, p.v - s.v - s.dv * along) < PLAYER.hit && along < first) { hit = p; first = along; }
+          const along = touches(seenAt(p, s.late), s, go);
+          if (along !== null && along < first) { hit = p; first = along; }
         }
         if (hit) go = first;
         s.u += s.du * go; s.v += s.dv * go; s.gone += go;

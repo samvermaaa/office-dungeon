@@ -43,11 +43,12 @@ try {
 }
 
 // ---- the stage always lies on its side. On an upright phone the page turns it, so it also works with the screen locked.
-let size = [0, 0, 1], turned = false, scale = 1;
+let size = [0, 0, 1], turned = false, scale = 1, backdrop = false;
 const safeBox = Object.assign(document.createElement('div'), { style: 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)' });
 document.body.append(safeBox);
 let safe = { left: 0, right: 0, top: 0, bottom: 0 };
 function fit() {
+  backdrop = false;
   const W = innerWidth, H = innerHeight, dpr = Math.min(3, devicePixelRatio || 1);
   turned = playing && H > W * 1.05 && matchMedia('(pointer: coarse)').matches;
   const [w, h] = turned ? [H, W] : [W, H], big = !world.self() && w > 1000 && playing;
@@ -202,7 +203,6 @@ document.addEventListener('change', e => { if (e.target.id === 'map') line.send(
 
 // ---- the clock: my steps 30 times a second, the picture as often as the screen allows
 let before = performance.now(), rest = 0, outbox = [];
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tickMe() {
   const input = controls.read();
   if (input.at) input.at = { px: input.at.x / scale, py: input.at.y / scale };
@@ -222,9 +222,11 @@ function loop(now) {
     hud.draw({ size, scale, view, world, controls, safe, big: message(), lost });
     if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) tools();
   } else {
-    const a = calm ? 0 : t * .05;
-    view.look(Math.sin(a) * 7, Math.cos(a * .8) * 3.4);
-    view.draw(Math.floor(t * 12) / 12, 0);
+    // behind the menus: one still picture. It costs nothing, so choosing a character is smooth on every phone
+    if (backdrop) return;
+    backdrop = true;
+    view.look(0, 0);
+    view.draw(0, 0);
     $('#over').getContext('2d').clearRect(0, 0, 9999, 9999);
   }
 }

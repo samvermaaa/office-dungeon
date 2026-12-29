@@ -1,7 +1,7 @@
 // Connects the phones of one event to its rules. Messages from a phone are never trusted: they are checked here.
 //
 // Phone to server:  { t: 'hello', token?, name, skin, watch, key? }   first message, also when coming back
-//                   { t: 'i', s: [[number, x, y, aim, fire], ...] }   steps of the thumbs
+//                   { t: 'i', s: [[number, x, y, aim, fire, seen], ...] }   steps of the thumbs
 //                   { t: 'me', name?, skin? }  { t: 'set', mode?, map?, bots? }  { t: 'start' }  { t: 'lobby' }  { t: 'kick', id }  { t: 'watch', field }
 // Server to phone:  { t: 'you', ... }  { t: 'event', ... }  { t: 'match', ... }  { t: 's', ... } where the match is now  { t: 'no', text }
 import { packAngle, TICKS } from '../shared/rules.js';
@@ -96,7 +96,7 @@ export function createHub({ code, hostKey }) {
         if (!m) { l.match = null; continue; }
         const { happened, where } = news.get(f), me = m.all.get(l.id), fresh = l.match !== m;
         if (fresh) { l.match = m; send(l, opening(f, m)); }
-        send(l, { t: 's', k: m.tick, p: where, ...(happened.length && !fresh ? { e: happened } : {}), ...(me ? { a: me.seq, w: r2(me.wait), b: r2(me.back), g: me.wand === 'spark' ? undefined : [me.wand, me.ammo] } : {}) });
+        send(l, { t: 's', k: m.tick, p: where, ...(happened.length && !fresh ? { e: happened } : {}), ...(me ? { a: me.seq, w: r2(Math.min(me.wait, me.hold)), b: r2(me.back), g: me.wand === 'spark' ? undefined : [me.wand, me.ammo] } : {}) });
       }
     },
     close() { for (const l of lines) l.ws.close(); },

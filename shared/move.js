@@ -36,6 +36,14 @@ export function flight(map, u, v, du, dv, most = WANDS.spark.range) {
   return end;
 }
 
+/** Does a shot at `s` that flies `go` further touch a body? Returns how far along, or null. The phone and the server both use this. */
+export function touches(body, s, go) {
+  const { side, below, above } = PLAYER.hit, k = side * 2 / (above + below);                // squeeze the depth, so the oval becomes a circle
+  const u = body.u - s.u, v = (body.v + (above - below) / 2 - s.v) * k, dv = s.dv * k;
+  const along = Math.max(0, Math.min(go, (u * s.du + v * dv) / (s.du * s.du + dv * dv)));
+  return Math.hypot(u - s.du * along, v - dv * along) < side ? along : null;
+}
+
 /** Nothing solid between these two points? */
 export function sees(map, a, b) {
   const du = b.u - a.u, dv = b.v - a.v, far = Math.hypot(du, dv);

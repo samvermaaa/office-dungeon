@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createMatch } from '../server/match.js';
-import { BACK, PLAYER, TICKS, TIME } from '../shared/rules.js';
+import { BACK, packAngle, PLAYER, TICKS, TIME, WANDS } from '../shared/rules.js';
 
 const teams = (a, b) => [...Array(a + b)].map((_, i) => ({ id: i + 1, team: i < a ? 0 : 1 }));
 const open = o => { const m = createMatch({ map: 'lair', seed: 7, ...o }); while (m.tick < 0) m.step(); m.take(); return m; };
@@ -117,4 +117,59 @@ test('weapons appear in the middle or on both sides at once', () => {
   const seen = m.take().filter(e => e.e === 'gift');
   assert.ok(seen.length >= 3);
   for (const g of seen) assert.ok(seen.some(o => o.kind === g.kind && Math.abs(o.u + g.u) < .001 && o.v === g.v));
+});
+
+/** A player shoots at somebody who walks past, aiming with what a late screen shows. Counts how many of 20 shots hurt. */
+function lateShooter(late, tellsServer) {
+  let counted = 0;
+  for (let round = 0; round < 20; round++) {
+    const m = open({ kind: 'solo', players: [{ id: 1 }, { id: 2 }], seed: round + 1 }), a = m.all.get(1), b = m.all.get(2), seen = [], when = 12 + round % 5;
+    m.map.solids = []; m.map.water = [];
+    place(m, 1, 0, 0); place(m, 2, -4, 3.2);
+    let hurt = 0;
+    for (let i = 0; i < 60; i++) {
+      seen.push([b.u, b.v, m.tick]);
+      const [u, v, tick] = seen[Math.max(0, seen.length - 1 - late)], lead = 3.2 / WANDS.spark.speed * PLAYER.speed;
+      m.input(2, [[++seq, 100, 0, 0, 0]]);
+      if (i === when) m.input(1, [[++seq, 0, 0, packAngle(Math.atan2(v, u + lead)), 1, ...(tellsServer ? [tick] : [])]]);
+      m.step();
+      hurt += m.take().filter(e => e.e === 'hurt' && e.id === 2).length;
+    }
+    if (hurt) counted++;
+  }
+  return counted;
+}
+test('a shot counts when it touches what the shooter saw, also on a slow line', () => {
+  assert.equal(lateShooter(0, false), 20);
+  assert.ok(lateShooter(8, false) <= 2, 'the old problem: the server only looks at where people are now');
+  assert.equal(lateShooter(8, true), 20);
+});
+
+test('nobody can claim to see far into the past', () => {
+  const m = open({ kind: 'solo', players: [{ id: 1 }, { id: 2 }] }), b = m.all.get(2);
+  m.map.solids = []; m.map.water = [];
+  place(m, 1, 0, 0); place(m, 2, 3, 0);
+  for (let i = 0; i < 5; i++) m.step();
+  const long = m.tick;
+  place(m, 2, 3, 9);
+  for (let i = 0; i < TICKS; i++) m.step();
+  m.input(1, [[++seq, 0, 0, 0, 1, long]]);
+  for (let i = 0; i < TICKS; i++) m.step();
+  assert.equal(b.hearts, PLAYER.hearts);
+});
+
+test('every shot the phone shows is also fired by the server, even when messages arrive in bunches', () => {
+  const m = open({ kind: 'solo', players: [{ id: 1 }, { id: 2 }] }), steps = [];
+  let wait = 0, shown = 0, fired = 0;
+  for (let i = 0; i < 300; i++) {
+    const fire = wait <= 0 ? 1 : 0;                          // taps at the first moment the phone allows it
+    if (fire) { shown++; wait = WANDS.spark.wait; }
+    wait = Math.max(0, wait - 1 / TICKS);
+    steps.push([++seq, 0, 0, 512, fire]);
+    if (i % 4 === 3 || i % 7 === 0) m.input(1, steps.splice(0));
+    m.step();
+    fired += m.take().filter(e => e.e === 'shot').length;
+  }
+  for (let i = 0; i < 20; i++) { m.step(); fired += m.take().filter(e => e.e === 'shot').length; }
+  assert.ok(shown - fired <= 1, `the phone showed ${shown}, the server fired ${fired}`);
 });
