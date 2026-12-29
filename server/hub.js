@@ -1,0 +1,102 @@
+// Connects the phones of one event to its rules. Messages from a phone are never trusted: they are checked here.
+//
+// Phone to server:  { t: 'hello', token?, name, skin, watch, key? }   first message, also when coming back
+//                   { t: 'i', s: [[number, x, y, aim, fire], ...] }   steps of the thumbs
+//                   { t: 'me', name?, skin? }  { t: 'set', mode?, map?, bots? }  { t: 'start' }  { t: 'lobby' }  { t: 'kick', id }  { t: 'watch', field }
+// Server to phone:  { t: 'you', ... }  { t: 'event', ... }  { t: 'match', ... }  { t: 's', ... } where the match is now  { t: 'no', text }
+import { packAngle, TICKS } from '../shared/rules.js';
+import { createEvent } from './event.js';
+
+const EVERY = 2;                                             // send where everybody is every second step, 15 times a second
+const RATE = 60;                                             // messages a second from one phone before the rest are dropped
+const r2 = n => Math.round(n * 100) / 100;
+
+export function createHub({ code, hostKey }) {
+  const event = createEvent({ code, hostKey }), lines = new Set();
+  let sent = -1, idle = 0, beats = 0;
+
+  const send = (line, body) => { if (line.ws.readyState === 1 && line.ws.bufferedAmount < 200_000) line.ws.send(typeof body === 'string' ? body : JSON.stringify(body)); };
+
+  function hello(line, m) {
+    let p;
+    try { p = event.join({ token: typeof m.token === 'string' ? m.token : undefined, name: m.name, skin: m.skin, watch: m.watch === true, key: m.key }); }
+    catch (e) { return send(line, { t: 'no', text: e.message, full: true }); }
+    for (const other of lines) if (other !== line && other.id === p.id) { other.id = null; send(other, { t: 'no', text: 'This player is now open on another screen.', moved: true }); other.ws.close(); }
+    line.id = p.id;
+    line.field = line.match = null;
+    send(line, { t: 'you', id: p.id, token: p.token, name: p.name, skin: p.skin, host: p.host, watch: p.watch });
+    send(line, { t: 'event', ...event.view() });
+  }
+
+  function hear(line, m) {
+    if (m.t === 'hello') return hello(line, m);
+    const p = event.people.get(line.id);
+    if (!p) return;
+    if (m.t === 'i') return Array.isArray(m.s) && event.input(p.id, m.s.slice(0, 12));
+    if (m.t === 'me') return event.change(p.id, m);
+    if (m.t === 'watch') { line.wanted = String(m.field); return; }
+    if (m.t === 'ping') return send(line, { t: 'pong', at: m.at });
+    if (!p.host) return;                                     // everything below is only for the host
+    if (m.t === 'set') return event.set(m);
+    if (m.t === 'start') { const why = event.start(); if (why) send(line, { t: 'no', text: why }); return; }
+    if (m.t === 'lobby') return event.lobby();
+    if (m.t === 'kick') {
+      const id = Number(m.id);
+      if (event.remove(id)) for (const l of lines) if (l.id === id) { l.id = null; send(l, { t: 'no', text: 'The host removed you from this game.', full: true }); l.ws.close(); }
+    }
+  }
+
+  /** The start of a match, or everything needed to walk in halfway. */
+  const opening = (field, m) => ({
+    t: 'match', field: field.id, kind: m.kind, map: m.map.id, tick: m.tick, length: m.length, round: field.round, left: r2(Math.max(0, field.until - event.clock)), state: field.state,
+    who: [...m.all.values()].map(p => ({ id: p.id, team: p.team, most: p.most, ko: p.knockouts, falls: p.falls })),
+    gifts: m.gifts.map(g => ({ ...g, u: r2(g.u), v: r2(g.v) })),
+    shots: m.shots.map(s => ({ n: s.n, k: s.kind, id: s.by.id, u: r2(s.u), v: r2(s.v), aim: packAngle(Math.atan2(s.dv, s.du)), end: r2(s.end - s.gone) })),
+  });
+  /** Everybody's place: [id, u, v, aim, hearts, flags]. Flags: 1 out, 2 waiting to come back, 4 cannot be hurt, 8 away. */
+  const places = m => [...m.all.values()].map(p => [p.id, Math.round(p.u * 100), Math.round(p.v * 100), packAngle(p.aim), p.hearts, (p.out ? 1 : 0) | (p.back ? 2 : 0) | (p.safe > 0 ? 4 : 0) | (p.away ? 8 : 0)]);
+  const trim = e => (e.u === undefined ? e : { ...e, u: r2(e.u), v: r2(e.v), ...(e.end !== undefined ? { end: r2(e.end) } : {}) });
+
+  return {
+    event,
+    get count() { return lines.size; }, get idle() { return idle; },
+    connect(ws) {
+      const line = { ws, id: null, field: null, match: null, wanted: null, heard: 0, alive: true };
+      lines.add(line);
+      ws.on('message', (data, binary) => {
+        if (binary || ++line.heard > RATE) return;
+        let m;
+        try { m = JSON.parse(data); } catch { return; }
+        if (m && typeof m === 'object') hear(line, m);
+      });
+      ws.on('pong', () => { line.alive = true; });
+      ws.on('error', () => {});
+      ws.on('close', () => { lines.delete(line); if (line.id !== null && ![...lines].some(l => l.id === line.id)) event.leave(line.id); });
+      setTimeout(() => { if (line.id === null) ws.close(); }, 10_000).unref();
+    },
+    tick() {
+      beats++;
+      event.tick();
+      if (beats % TICKS === 0) { idle = lines.size ? 0 : idle + 1; for (const l of lines) l.heard = 0; }
+      // Is everybody still there? A phone that lost its signal does not say goodbye.
+      if (beats % (TICKS * 5) === 0) for (const l of lines) { if (!l.alive) l.ws.terminate(); else { l.alive = false; l.ws.ping(); } }
+      if (event.version !== sent) {
+        sent = event.version;
+        const text = JSON.stringify({ t: 'event', ...event.view() });
+        for (const l of lines) if (l.id !== null) send(l, text);
+      }
+      if (beats % EVERY) return;
+      const news = new Map();
+      for (const f of event.fields) if (f.match) news.set(f, { happened: f.match.take().map(trim), where: places(f.match) });
+      for (const l of lines) {
+        if (l.id === null) continue;
+        const f = event.fieldFor(l.id, l.wanted), m = f?.match;
+        if (!m) { l.match = null; continue; }
+        const { happened, where } = news.get(f), me = m.all.get(l.id), fresh = l.match !== m;
+        if (fresh) { l.match = m; send(l, opening(f, m)); }
+        send(l, { t: 's', k: m.tick, p: where, ...(happened.length && !fresh ? { e: happened } : {}), ...(me ? { a: me.seq, w: r2(me.wait), b: r2(me.back), g: me.wand === 'spark' ? undefined : [me.wand, me.ammo] } : {}) });
+      }
+    },
+    close() { for (const l of lines) l.ws.close(); },
+  };
+}

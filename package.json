@@ -1,0 +1,27 @@
+{
+  "name": "office-dungeon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A phone game for the whole office: a pixel-art magic shooter that runs as a tournament.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.js",
+    "start": "node tools/build.js && node server/main.js",
+    "test": "node --test",
+    "crowd": "node tools/crowd.js"
+  },
+  "dependencies": {
+    "@fontsource/pixelify-sans": "^6.0.0",
+    "@vercel/sandbox": "^5.4.1",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
