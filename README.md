@@ -25,7 +25,7 @@ Left thumb walks, right thumb aims and shoots, a tap on the right shoots the nea
 - **The server decides everything.** Phones only send what the thumbs do. The server moves players, checks hits and counts knockouts, so a changed phone cannot cheat its way to speed or hits. (An aim helper on someone's own phone would still work.)
 - **It feels instant anyway.** Your phone shows your own steps at once, using the same code as the server, and corrects itself when the answer comes. Other players are shown about 0.12 seconds late so they move smoothly. Because of that, the server judges a shot by what its shooter saw, looking back half a second at most. The price: now and then you are hit just after you stepped aside.
 - **Dropped phones come back.** Each phone keeps a secret for its player. After a lost signal it reconnects by itself as the same player, in the same place.
-- **Two lines instead of one.** Lines to Vercel are cut now and then (see below). So each phone keeps two open, to two addresses. Both carry the same steps and the same picture, and one may be cut without a hiccup.
+- **Two lines instead of one.** Lines to Vercel are cut now and then (see below). So each phone keeps two open, to two addresses. Both carry the same steps and the same picture, so if one is cut the other plays on. If both die together, the phone opens new ones and carries on in the same place. The price is about twice the data.
 - **Fair maps.** Every map is written as one half and mirrored. If teams are uneven, the smaller team gets more hearts. Characters only change looks.
 - **Works on an upright phone.** The game turns itself sideways, so it also works with rotation locked.
 - **No database, no accounts.** An event lives in the memory of one process and is gone afterwards.
@@ -71,9 +71,13 @@ To rebuild the art: `blender --background --factory-startup --python art/pieces.
 - The server used about 8% of one processor core or less in these runs. A new game took 5 to 6 seconds to open.
 - On the live link: 24 simulated phones played a whole tournament from my home internet. Lines were cut 18 times, everyone came back as the same player, and one winner was found.
 - By hand in a desktop browser at phone size, against computer players.
+- A first try on a real phone found three problems: a background that seemed to lag, shots that touched but did not count, and "connection lost" about 5 times in 2 minutes. All three are changed since. The new version has not been tried on a phone yet.
+- After the change, one player on the live link from my home internet, 8.6 minutes of play: 7 lines were cut, twice both at once. "Connection lost" never appeared, and the longest freeze was 1.6 seconds. In an earlier 11.5-minute run there was a bad stretch with freezes up to 4.5 seconds. I found and fixed one cause of it, but not all of it is explained.
 
-**Known problem:** from my home network, lines to Vercel are cut every one to five minutes, even with only 6 connections. In a 7-minute comparison, lines to Google and Cloudflare were never cut, but lines to Vercel were, including plain web page requests. Between two machines inside Vercel there were no cuts. So the cause is at Vercel's entrance or on the way to it, and I do not know which. After my heavy tests Vercel also showed its automatic browser check to my network, so its protection against floods may be part of it. The game deals with it by going straight back to the same address: about half a second on the live link, as the same player. An office that sees this often should run the game on its own always-on server.
+**Known problem:** from my home network, lines to Vercel are cut every one to five minutes, even with only 6 connections. In a 7-minute comparison, lines to Google and Cloudflare were never cut, but lines to Vercel were, including plain web page requests. Between two machines inside Vercel there were no cuts. So the cause is at Vercel's entrance or on the way to it, and I do not know which. After my heavy tests Vercel also showed its automatic browser check to my network, so its protection against floods may be part of it. The game deals with it by keeping two lines open (see above). An office that sees this often should run the game on its own always-on server.
 
-**Not tested yet:** real phones, a real crowd, and mobile networks.
+The table and the 24-phone run are from before the second line was added. With two lines each, 60 simulated phones inside Vercel played 6.4 minutes with no cuts, and the server used about 7% of a core.
+
+**Not tested yet:** the newest version on real phones, a real crowd, and mobile networks.
 
 MIT licence.
