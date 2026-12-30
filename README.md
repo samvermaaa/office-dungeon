@@ -71,13 +71,13 @@ To rebuild the art: `blender --background --factory-startup --python art/pieces.
 - The server used about 8% of one processor core or less in these runs. A new game took 5 to 6 seconds to open.
 - On the live link: 24 simulated phones played a whole tournament from my home internet. Lines were cut 18 times, everyone came back as the same player, and one winner was found.
 - By hand in a desktop browser at phone size, against computer players.
-- A first try on a real phone found three problems: a background that seemed to lag, shots that touched but did not count, and "connection lost" about 5 times in 2 minutes. All three are changed since. The new version has not been tried on a phone yet.
+- A first try on a real phone found three problems: a background that seemed to lag, shots that touched but did not count, and "connection lost" about 5 times in 2 minutes. All three are changed since. I then tested the new version myself and it worked well.
 - After the change, one player on the live link from my home internet, 8.6 minutes of play: 7 lines were cut, twice both at once. "Connection lost" never appeared, and the longest freeze was 1.6 seconds. In an earlier 11.5-minute run there was a bad stretch with freezes up to 4.5 seconds. I found and fixed one cause of it, but not all of it is explained.
 
 **Known problem:** from my home network, lines to Vercel are cut every one to five minutes, even with only 6 connections. In a 7-minute comparison, lines to Google and Cloudflare were never cut, but lines to Vercel were, including plain web page requests. Between two machines inside Vercel there were no cuts. So the cause is at Vercel's entrance or on the way to it, and I do not know which. After my heavy tests Vercel also showed its automatic browser check to my network, so its protection against floods may be part of it. The game deals with it by keeping two lines open (see above). An office that sees this often should run the game on its own always-on server.
 
 The table and the 24-phone run are from before the second line was added. With two lines each, 60 simulated phones inside Vercel played 6.4 minutes with no cuts, and the server used about 7% of a core.
 
-**Not tested yet:** the newest version on real phones, a real crowd, and mobile networks.
+**Not tested yet:** a real crowd, and mobile networks in a planned way.
 
 MIT licence.
